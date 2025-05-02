@@ -1,0 +1,121 @@
+// src/types/models.ts
+
+export interface Currency {
+    id: string;
+    code: string;
+    name?: string;
+    currencySymbol: string;
+    isLocalCurrency: boolean;
+    description_?: string;
+  }
+  
+  export interface CurrentAccountCard {
+    id: string;
+    code: string;
+    name?: string;
+    description_?: string;
+    shortName?: string;
+    customerCode?: string;
+    supplierNo?: string;
+    district?: string;
+    city?: string;
+    country?: string;
+    postCode?: string;
+    tel1?: string;
+    gsm?: string;
+    responsible?: string;
+    eMail?: string;
+    web_?: string;
+    idNumber?: string;
+    taxAdministration?: string;
+    taxNumber?: string;
+    currencyId: string;
+  }
+  
+  export interface Brand {
+    id: string;
+    code: string;
+    name?: string;
+    description_?: string;
+  }
+  
+  export interface ProductCategory {
+    id: string;
+    code: string;
+    name?: string;
+    description_?: string;
+  }
+  
+  export interface ProductGroup {
+    id: string;
+    code: string;
+    name?: string;
+    productCategoryId: string;
+    description_?: string;
+  }
+  
+  export interface SubProductGroup {
+    id: string;
+    code: string;
+    name?: string;
+    groupAbbreviation?: string;
+    productGroupId: string;
+  }
+  
+  export interface Product {
+    id: string;
+    code: string;
+    name?: string;
+    imagePath_?: string;
+    bottomLimitPrice: number;
+    sellerPrice: number;
+    topLimitPrice: number;
+    productCategoryId: string;
+    productGroupId: string;
+    subProductGroupId: string;
+    brandId: string;
+    productModel?: string;
+    description_?: string;
+    stock?: number;
+  }
+  
+  export interface Warehouse {
+    id: string;
+    code: string;
+    name?: string;
+    isPrivate: boolean;
+    description_?: string;
+  }
+  
+  export interface WarehouseLimit {
+    id: string;
+    productId: string;
+    warehouseId: string;
+    maxQuantity: number;
+  }
+  
+  export interface GrandTotalStockMovement {
+    id: string;
+    productId: string;
+    warehouseId: string;
+    productGroupId: string;
+    productCategoryId: string;
+    warehouseLimitId: string;
+    quantity: number;
+  }
+  
+  export interface ByDateStockMovement {
+    id: string;
+    productId: string;
+    warehouseId: string;
+    productGroupId: string;
+    productCategoryId: string;
+    warehouseLimitId: string;
+    quantity: number;
+    productEntryQuantity: number;
+    productDispatchQuantity: number;
+    date_: string; // ISO date string
+    month_: number;
+    year_: number;
+  }
+  
