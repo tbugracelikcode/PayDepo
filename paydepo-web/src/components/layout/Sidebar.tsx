@@ -1,0 +1,123 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { fetchProductHierarchy } from '@/lib/api';
+import { ChevronRight } from 'lucide-react';
+
+interface ProductHierarchyItem {
+  id: string;
+  name: string;
+  productGroups: {
+    id: string;
+    name: string;
+    subProductGroups: {
+      id: string;
+      name: string;
+      products: {
+        id: string;
+        name: string;
+        code: string;
+      }[];
+    }[];
+  }[];
+}
+
+export default function Sidebar() {
+  const [items, setItems] = useState<ProductHierarchyItem[]>([]);
+  const [hoveredCategoryId, setHoveredCategoryId] = useState<string | null>(null);
+  const [hoveredGroupId, setHoveredGroupId] = useState<string | null>(null);
+  const [hoveredSubGroupProducts, setHoveredSubGroupProducts] = useState<{ code: string; name: string }[] | null>(null);
+  const sidebarRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    fetchProductHierarchy().then(setItems).catch(() => setItems([]));
+  }, []);
+
+  useEffect(() => {
+    function handleMouseLeave(e: MouseEvent) {
+      if (
+        sidebarRef.current &&
+        !sidebarRef.current.contains(e.relatedTarget as Node)
+      ) {
+        setHoveredCategoryId(null);
+        setHoveredGroupId(null);
+        setHoveredSubGroupProducts(null);
+      }
+    }
+    const el = sidebarRef.current;
+    if (el) el.addEventListener('mouseleave', handleMouseLeave);
+    return () => {
+      if (el) el.removeEventListener('mouseleave', handleMouseLeave);
+    };
+  }, []);
+
+  return (
+    <aside
+      ref={sidebarRef}
+      className="w-64 bg-white border-r p-4 h-[calc(100vh-64px)] overflow-y-auto hidden md:block relative"
+    >
+      <ul className="space-y-2">
+        {items.map((cat) => (
+          <li
+            key={cat.id}
+            className="group border rounded px-2 py-1"
+            onMouseEnter={() => setHoveredCategoryId(cat.id)}
+          >
+            <div className="flex justify-between items-center cursor-pointer">
+              <span className="text-[20px] font-thin text-gray-800">{cat.name}</span>
+              <ChevronRight size={16} color="#000" />
+            </div>
+
+            {hoveredCategoryId === cat.id && (
+              <ul className="ml-4 mt-2 space-y-1">
+                {cat.productGroups.map((group) => (
+                  <li
+                    key={group.id}
+                    onMouseEnter={() => setHoveredGroupId(group.id)}
+                    className="flex flex-col gap-1"
+                  >
+                    <div className="flex items-center gap-1">
+                      <span className="text-[18px] text-gray-700 cursor-pointer">{group.name}</span>
+                      <ChevronRight size={14} color="#000" />
+                    </div>
+
+                    {hoveredGroupId === group.id && (
+                      <ul className="ml-4 mt-1 space-y-1">
+                        {group.subProductGroups.map((sub) => (
+                          <li
+                            key={sub.id}
+                            onMouseEnter={() => setHoveredSubGroupProducts(sub.products)}
+                            className="flex items-center gap-1"
+                          >
+                            <span className="text-[16px] text-gray-600 cursor-pointer">{sub.name}</span>
+                            <ChevronRight size={12} color="#000" />
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      {hoveredSubGroupProducts && (
+        <div className="fixed top-24 left-[270px] w-[48rem] h-[36rem] bg-white shadow-xl border p-4 z-[9999] rounded overflow-y-auto">
+         
+          <div className="grid grid-cols-2 gap-4">
+            {hoveredSubGroupProducts.map((prod) => (
+              <div
+                key={prod.code}
+                className="border rounded-[5px] p-2 text-gray-700 text-sm"
+              >
+               {prod.name}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </aside>
+  );
+}

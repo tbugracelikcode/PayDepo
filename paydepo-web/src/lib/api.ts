@@ -87,6 +87,14 @@ export async function fetchCategories() {
 }
 
 
+export async function fetchProductHierarchy() {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/ProductHierarchy`);
+  if (!res.ok) throw new Error('Product hierarchy fetch failed');
+  return res.json();
+}
+
+
+
 
 
 

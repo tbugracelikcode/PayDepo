@@ -23,7 +23,6 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
 
-  // ⏪ localStorage'dan yükle
   useEffect(() => {
     const saved = localStorage.getItem('cart');
     if (saved) {
@@ -31,7 +30,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // 💾 localStorage'a kaydet
   useEffect(() => {
     localStorage.setItem('cart', JSON.stringify(cart));
   }, [cart]);
@@ -60,7 +58,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setCart(prev =>
       prev.map(item => {
         if (item.id === productId) {
-          const maxStock = item.stock ?? Infinity; // ⚠️ API’den gelen stok varsa
+          const maxStock = item.stock ?? Infinity; 
           if (item.quantity < maxStock) {
             return { ...item, quantity: item.quantity + 1 };
           } else {
