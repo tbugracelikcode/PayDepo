@@ -1,8 +1,9 @@
-# .NET için
+# .NET
 PaydepoAPI/bin/
 PaydepoAPI/obj/
 
-# Node.js için
-paydepo-web/node_modules/
+# Node.js
 paydepo-web/.next/
-paydepo-web/.env.local
+paydepo-web/node_modules/
+.env
+.env.local
