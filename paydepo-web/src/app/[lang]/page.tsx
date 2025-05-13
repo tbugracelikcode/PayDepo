@@ -1,4 +1,3 @@
-// app/tr/page.tsx
 
 'use client';
 

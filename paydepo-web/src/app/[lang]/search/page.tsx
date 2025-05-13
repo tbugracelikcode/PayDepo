@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { SearchResult } from '@/types/search';
+import Link from 'next/link';
 
 export default function SearchPage() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const query = searchParams.get('q')?.toLowerCase() || '';
   const [results, setResults] = useState<SearchResult[]>([]);
 
@@ -34,15 +36,28 @@ export default function SearchPage() {
       </p>
 
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-        {results.map(item => (
-          <div key={item.id} className="border rounded-lg p-4 hover:shadow transition">
-            <p className="text-xs text-gray-400">{item.breadcrumb}</p>
-            <p className="text-sm font-medium">
-              {item.code ? `${item.code} / ` : ''}
-              {item.name}
-            </p>
-          </div>
-        ))}
+        {results.map((item) =>
+          item.type === 'product' ? (
+            <Link key={item.id} href={`/tr/products/${item.id}`}>
+              <div className="border rounded-lg p-4 hover:shadow transition cursor-pointer">
+                <p className="text-[14px] text-gray-600">{item.breadcrumb}</p>
+                <p className="text-[16px] font-medium mt-2 text-black">
+                  {item.code ? `${item.code} / ` : ''}
+                  {item.name}
+                </p>
+              </div>
+            </Link>
+          ) : (
+            <div
+              key={item.id}
+              onClick={() => router.push(`/tr/search?q=${encodeURIComponent(item.name)}`)}
+              className="border rounded-lg p-4 hover:shadow transition cursor-pointer bg-gray-50"
+            >
+              <p className="text-[14px] text-gray-600">{item.breadcrumb}</p>
+              <p className="text-[16px] font-medium mt-2 text-gray-800">{item.name}</p>
+            </div>
+          )
+        )}
       </div>
     </main>
   );

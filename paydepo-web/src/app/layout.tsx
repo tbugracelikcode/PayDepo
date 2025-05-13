@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
-
-import Navbar from '@/components/layout/Navbar';
-import Sidebar from '@/components/layout/Sidebar';
+import ClientLayoutWrapper from './ClientLayoutWrapper';
 import { CartProvider } from '@/context/CartContext';
 
 const geistSans = Geist({
@@ -31,15 +29,10 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-gray-50`}
       >
-         <CartProvider>
-        <Navbar />
-        <div className="flex">
-          <Sidebar />
-          <main className="flex-1 p-6">{children}</main>
-        </div>
+        <CartProvider>
+          <ClientLayoutWrapper>{children}</ClientLayoutWrapper>
         </CartProvider>
       </body>
-
     </html>
   );
 }

@@ -29,6 +29,8 @@ export interface Currency {
     idNumber?: string;
     taxAdministration?: string;
     taxNumber?: string;
+    userPassword?: string;
+    userName?: string;
     currencyId: string;
   }
   
@@ -77,7 +79,11 @@ export interface Currency {
     productModel?: string;
     description_?: string;
     stock?: number;
+    productCategoryName?: string;
+    productGroupName?: string;
+    subProductGroupName?: string;
   }
+  
   
   export interface Warehouse {
     id: string;

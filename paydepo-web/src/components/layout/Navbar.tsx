@@ -7,20 +7,34 @@ import { useDebouncedValue } from '@/components/search/useDebouncedValue';
 import SearchModal from '@/components/search/SearchModal';
 import type { SearchResult } from '@/types/search';
 import { useRouter } from 'next/navigation';
+import type { User } from '@/types/user';
 
 export default function Navbar() {
   const { totalItems } = useCart();
   const [query, setQuery] = useState('');
   const debouncedQuery = useDebouncedValue(query, 400);
   const [results, setResults] = useState<SearchResult[]>([]);
+  const [user, setUser] = useState<User | null>(null);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const router = useRouter();
 
-const handleSearch = () => {
-  if (query.trim() !== '') {
-    router.push(`/tr/search?q=${encodeURIComponent(query.trim())}`);
-    setResults([]);
-  }
-};
+  useEffect(() => {
+    const updateUser = () => {
+      const storedUser = localStorage.getItem('user');
+      setUser(storedUser ? JSON.parse(storedUser) : null);
+    };
+
+    updateUser();
+    window.addEventListener('user-login', updateUser);
+    return () => window.removeEventListener('user-login', updateUser);
+  }, []);
+
+  const handleSearch = () => {
+    if (query.trim()) {
+      router.push(`/tr/search?q=${encodeURIComponent(query.trim())}`);
+      setResults([]);
+    }
+  };
 
   useEffect(() => {
     if (!debouncedQuery) {
@@ -29,45 +43,49 @@ const handleSearch = () => {
     }
 
     fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/Search`)
-  .then(res => res.json())
-  .then((data: SearchResult[]) => {
-    const filtered = data.filter(item =>
-      item.name.toLowerCase().includes(debouncedQuery.toLowerCase())
-    );
-    setResults(filtered);
-  })
-  .catch(() => setResults([]));
+      .then(res => res.json())
+      .then((data: SearchResult[]) => {
+        const filtered = data.filter(item =>
+          item.name.toLowerCase().includes(debouncedQuery.toLowerCase())
+        );
+        setResults(filtered);
+      })
+      .catch(() => setResults([]));
   }, [debouncedQuery]);
+
+  const handleLogout = () => {
+    localStorage.removeItem('user');
+    setUser(null);
+    setDropdownOpen(false);
+    window.dispatchEvent(new Event('user-login'));
+    router.push('/tr/login');
+  };
 
   return (
     <header className="w-full bg-white border-b shadow-sm px-6 py-3 flex justify-between items-center sticky top-0 z-50">
-      {/* Sol: Logo */}
       <Link href="/tr" className="text-2xl font-bold text-blue-700 hover:text-blue-800 tracking-wide">
         Paydepo
       </Link>
 
-      {/* Orta: Arama */}
       <div className="relative">
-     
-  <div className="flex items-center w-[48rem]">
-  <input
-    type="text"
-    value={query}
-    onChange={(e) => setQuery(e.target.value)}
-    placeholder="Ürün veya kategori ara..."
-    className="flex-grow px-4 py-2 border rounded text-[#111111] placeholder-[#111111]"
-  />
-  <button
-    onClick={handleSearch}
-    className="ml-[5px] w-10 h-10 flex items-center justify-center bg-gray-200 rounded-full hover:bg-gray-400 transition"
-  >
-    🔍
-  </button>
-</div>
-      <SearchModal results={results} onClose={() => setQuery('')} />
-    </div>
+        <div className="flex items-center w-[48rem]">
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Ürün veya kategori ara..."
+            className="flex-grow px-4 py-2 border rounded text-[#111111] placeholder-[#111111]"
+          />
+          <button
+            onClick={handleSearch}
+            className="ml-[5px] w-10 h-10 flex items-center justify-center bg-gray-200 rounded-full hover:bg-gray-400 transition"
+          >
+            🔍
+          </button>
+        </div>
+        <SearchModal results={results} onClose={() => setQuery('')} />
+      </div>
 
-      {/* Sağ: Sepet + Üye Giriş */}
       <div className="flex items-center gap-4">
         <Link
           href="/tr/cart"
@@ -81,12 +99,36 @@ const handleSearch = () => {
           )}
         </Link>
 
-        <Link
-          href="/tr/login"
-          className="text-sm text-gray-700 hover:text-blue-700 transition font-medium"
-        >
-          Giriş Yap
-        </Link>
+        {user ? (
+          <div className="relative">
+            <button
+              onClick={() => setDropdownOpen(!dropdownOpen)}
+              className="p-2 rounded-full hover:bg-gray-100 transition"
+            >
+              <span className="text-2xl hover:text-blue-700 transition">👤</span>
+            </button>
+
+            {dropdownOpen && (
+              <div className="absolute right-0 mt-2 w-48 bg-white border rounded shadow-lg z-50">
+                <div className="px-4 py-2 text-sm text-gray-700 border-b">Kullanıcı Bilgileri</div>
+                <div className="px-4 py-2 text-sm text-gray-700 border-b">Siparişler</div>
+                <button
+                  onClick={handleLogout}
+                  className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                >
+                  Çıkış
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <Link
+            href="/tr/login"
+            className="text-sm text-gray-700 hover:text-blue-700 transition font-medium"
+          >
+            Giriş Yap
+          </Link>
+        )}
       </div>
     </header>
   );

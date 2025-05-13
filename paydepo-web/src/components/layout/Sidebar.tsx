@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { fetchProductHierarchy } from '@/lib/api';
 import { ChevronRight } from 'lucide-react';
+import Link from 'next/link';
 
 interface ProductHierarchyItem {
   id: string;
@@ -26,7 +27,9 @@ export default function Sidebar() {
   const [items, setItems] = useState<ProductHierarchyItem[]>([]);
   const [hoveredCategoryId, setHoveredCategoryId] = useState<string | null>(null);
   const [hoveredGroupId, setHoveredGroupId] = useState<string | null>(null);
-  const [hoveredSubGroupProducts, setHoveredSubGroupProducts] = useState<{ code: string; name: string }[] | null>(null);
+  const [hoveredSubGroupProducts, setHoveredSubGroupProducts] = useState<
+  { id: string; code: string; name: string }[] | null
+>(null);
   const sidebarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -86,7 +89,11 @@ export default function Sidebar() {
                         {group.subProductGroups.map((sub) => (
                           <li
                             key={sub.id}
-                            onMouseEnter={() => setHoveredSubGroupProducts(sub.products)}
+                            onMouseEnter={() =>
+                              setHoveredSubGroupProducts(
+                                sub.products.map(p => ({ id: p.id, code: p.code, name: p.name }))
+                              )
+                            }
                             className="flex items-center gap-1"
                           >
                             <span className="text-[16px] text-gray-600 cursor-pointer">{sub.name}</span>
@@ -104,20 +111,21 @@ export default function Sidebar() {
       </ul>
 
       {hoveredSubGroupProducts && (
-        <div className="fixed top-24 left-[270px] w-[48rem] h-[36rem] bg-white shadow-xl border p-4 z-[9999] rounded overflow-y-auto">
-         
-          <div className="grid grid-cols-2 gap-4">
-            {hoveredSubGroupProducts.map((prod) => (
-              <div
-                key={prod.code}
-                className="border rounded-[5px] p-2 text-gray-700 text-sm"
-              >
-               {prod.name}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+  <div className="fixed top-24 left-[270px] w-[48rem] h-[36rem] bg-white shadow-xl border p-4 z-[9999] rounded overflow-y-auto">
+    <div className="grid grid-cols-2 gap-4">
+      {hoveredSubGroupProducts.map((prod) => (
+        <Link
+          key={prod.id}
+          href={`/tr/products/${prod.id}`}
+          className="border rounded-[5px] p-2 text-gray-700 text-sm hover:bg-gray-50 transition block"
+        >
+          {prod.code} / {prod.name}
+        </Link>
+      ))}
+    </div>
+  </div>
+)}
+
     </aside>
   );
 }

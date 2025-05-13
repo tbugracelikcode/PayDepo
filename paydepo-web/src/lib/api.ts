@@ -1,4 +1,3 @@
-// src/lib/api.ts
 
 import { 
   ProductCategory, 
@@ -45,23 +44,16 @@ export const fetchWarehouseLimits = () => fetchFromApi<WarehouseLimit[]>('Wareho
 export const fetchGrandTotalStockMovements = () => fetchFromApi<GrandTotalStockMovement[]>('GrandTotalStockMovements');
 export const fetchByDateStockMovements = () => fetchFromApi<ByDateStockMovement[]>('ByDateStockMovements');
 
-// Tekil veri getirme örneği (id ile)
-export async function fetchProductById(productId: string) {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/Products/${productId}`, {
-    next: { revalidate: 0 },
-  });
-
-  if (!res.ok) throw new Error('Ürün bulunamadı.');
-
+export const fetchProductById = async (id: string) => {
+  const res = await fetch(`${API_BASE}/Products/${id}/stock`);
+  if (!res.ok) throw new Error('Ürün getirilemedi');
   return res.json();
-}
+};
 
-
-// lib/api.ts
 
 export async function fetchAllProductHierarchy() {
   const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/ProductHierarchy`, {
-    next: { revalidate: 0 }, // caching yok, her seferinde güncel veri
+    next: { revalidate: 0 }, 
   });
 
   if (!res.ok) {
@@ -73,7 +65,7 @@ export async function fetchAllProductHierarchy() {
 
 export async function fetchTotalQuantityFromStock(): Promise<number> {
   const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/GrandTotalStockMovements/TotalQuantity`, {
-    next: { revalidate: 60 } // cache: 60 saniyelik
+    next: { revalidate: 60 } 
   });
 
   if (!res.ok) throw new Error('Stok adedi alınamadı');
@@ -91,6 +83,53 @@ export async function fetchProductHierarchy() {
   const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/ProductHierarchy`);
   if (!res.ok) throw new Error('Product hierarchy fetch failed');
   return res.json();
+}
+
+// === Sepet İşlemleri ===
+export async function fetchCartItems(userId: string) {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/CartItems/${userId}`);
+  return await res.json();
+}
+
+export async function addToCartApi(userId: string, productId: string, quantity: number) {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/CartItems`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userId, productId, quantity }),
+  });
+
+  if (!res.ok) {
+    const errorText = await res.text();
+    throw new Error(`Sepete ekleme başarısız: ${res.status} - ${errorText}`);
+  }
+
+  const text = await res.text();
+  if (!text) return null;
+
+  return JSON.parse(text);
+}
+
+
+
+export async function updateCartItemQuantity(id: string, quantity: number) {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/CartItems/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(quantity),
+  });
+  return await res.json();
+}
+
+export async function deleteCartItem(id: string) {
+  await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/CartItems/${id}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function clearUserCart(userId: string) {
+  await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/CartItems/clear/${userId}`, {
+    method: 'DELETE',
+  });
 }
 
 
