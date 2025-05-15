@@ -7,15 +7,18 @@ import { useDebouncedValue } from '@/components/search/useDebouncedValue';
 import SearchModal from '@/components/search/SearchModal';
 import type { SearchResult } from '@/types/search';
 import { useRouter } from 'next/navigation';
-import type { User } from '@/types/user';
+import type { CurrentAccountCard } from '@/types/models';
+import UserInfoModal from '@/components/layout/UserInfoModal';
+
 
 export default function Navbar() {
   const { totalItems } = useCart();
   const [query, setQuery] = useState('');
   const debouncedQuery = useDebouncedValue(query, 400);
   const [results, setResults] = useState<SearchResult[]>([]);
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<CurrentAccountCard | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -110,7 +113,15 @@ export default function Navbar() {
 
             {dropdownOpen && (
               <div className="absolute right-0 mt-2 w-48 bg-white border rounded shadow-lg z-50">
-                <div className="px-4 py-2 text-sm text-gray-700 border-b">Kullanıcı Bilgileri</div>
+                <button
+                  onClick={() => {
+                    setModalOpen(true);
+                    setDropdownOpen(false);
+                  }}
+                  className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 border-b"
+                >
+                  Kullanıcı Bilgileri
+                </button>
                 <div className="px-4 py-2 text-sm text-gray-700 border-b">Siparişler</div>
                 <button
                   onClick={handleLogout}
@@ -119,6 +130,10 @@ export default function Navbar() {
                   Çıkış
                 </button>
               </div>
+            )}
+
+            {modalOpen && user && (
+              <UserInfoModal user={user} onClose={() => setModalOpen(false)} />
             )}
           </div>
         ) : (

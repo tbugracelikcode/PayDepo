@@ -4,7 +4,17 @@ import { useCart } from '@/context/CartContext';
 import Link from 'next/link';
 
 export default function CartPage() {
-  const { cart, removeFromCart, clearCart, increaseQuantity, decreaseQuantity } = useCart();
+  const {
+    cart,
+    removeFromCart,
+    clearCart,
+    increaseQuantity,
+    decreaseQuantity,
+    completePurchase,
+    outOfStockItems,
+    showOutOfStockModal,
+    handleOutOfStockClose,
+  } = useCart();
 
   const total = cart.reduce(
     (sum, item) => sum + item.sellerPrice * item.quantity,
@@ -12,7 +22,7 @@ export default function CartPage() {
   );
 
   return (
-    <div className="p-6 max-w-4xl mx-auto">
+    <div className="p-6 max-w-4xl mx-auto relative">
       <h1 className="text-3xl font-bold mb-6">Sepetim</h1>
 
       {cart.length === 0 ? (
@@ -28,24 +38,23 @@ export default function CartPage() {
                 <div>
                   <div className="font-semibold">{item.name}</div>
                   <div className="text-sm text-gray-600 flex items-center gap-3">
-  <button
-    onClick={() => decreaseQuantity(item.id)}
-    className="px-2 py-1 bg-gray-200 rounded hover:bg-gray-300"
-  >
-    –
-  </button>
-  <span>{item.quantity}</span>
-  <button
-    onClick={() => increaseQuantity(item.id)}
-    className="px-2 py-1 bg-gray-200 rounded hover:bg-gray-300"
-  >
-    +
-  </button>
-  <span className="ml-4 text-blue-600 font-medium">
-    {item.sellerPrice.toFixed(2)} ₺
-  </span>
-</div>
-
+                    <button
+                      onClick={() => decreaseQuantity(item.id)}
+                      className="px-2 py-1 bg-gray-200 rounded hover:bg-gray-300"
+                    >
+                      –
+                    </button>
+                    <span>{item.quantity}</span>
+                    <button
+                      onClick={() => increaseQuantity(item.id)}
+                      className="px-2 py-1 bg-gray-200 rounded hover:bg-gray-300"
+                    >
+                      +
+                    </button>
+                    <span className="ml-4 text-blue-600 font-medium">
+                      {item.sellerPrice.toFixed(2)} ₺
+                    </span>
+                  </div>
                 </div>
                 <button
                   onClick={() => removeFromCart(item.id)}
@@ -61,12 +70,20 @@ export default function CartPage() {
             <div className="text-xl font-bold text-blue-600">
               Toplam: {total.toFixed(2)} ₺
             </div>
-            <button
-              onClick={clearCart}
-              className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600"
-            >
-              Sepeti Temizle
-            </button>
+            <div className="flex gap-4">
+              <button
+                onClick={clearCart}
+                className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600"
+              >
+                Sepeti Temizle
+              </button>
+              <button
+                onClick={completePurchase}
+                className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
+              >
+                Satın Al
+              </button>
+            </div>
           </div>
 
           <div className="mt-6 text-center">
@@ -78,6 +95,30 @@ export default function CartPage() {
             </Link>
           </div>
         </>
+      )}
+
+      {showOutOfStockModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+          <div className="bg-white p-6 rounded shadow-lg max-w-md w-full">
+            <h2 className="text-xl font-bold text-red-600 mb-4">
+              Ürün Stoğu Tükenmiş
+            </h2>
+            <p className="text-gray-700 mb-4">
+              Sepetinizdeki aşağıdaki ürün(ler), başka kullanıcılar tarafından satın alındığı için stokta kalmamıştır:
+            </p>
+            <ul className="list-disc pl-6 text-gray-800 mb-4">
+              {outOfStockItems.map((name, i) => (
+                <li key={i}>{name}</li>
+              ))}
+            </ul>
+            <button
+              onClick={handleOutOfStockClose}
+              className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+            >
+              Tamam
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );

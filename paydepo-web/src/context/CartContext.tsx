@@ -30,6 +30,10 @@ type CartContextType = {
   clearCart: () => void;
   increaseQuantity: (productId: string) => void;
   decreaseQuantity: (productId: string) => void;
+  completePurchase: () => void;
+  outOfStockItems: string[];
+  showOutOfStockModal: boolean;
+  handleOutOfStockClose: () => void;
   totalItems: number;
 };
 
@@ -37,6 +41,8 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [outOfStockItems, setOutOfStockItems] = useState<string[]>([]);
+  const [showOutOfStockModal, setShowOutOfStockModal] = useState(false);
 
   const getUser = () => {
     try {
@@ -63,60 +69,59 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-  const handleLogin = () => {
-    const stored = localStorage.getItem('user');
-    const user = stored ? JSON.parse(stored) : null;
+    const handleLogin = () => {
+      const stored = localStorage.getItem('user');
+      const user = stored ? JSON.parse(stored) : null;
 
-    if (user?.id) {
-      fetchCartItems(user.id).then((items: CartItemFromApi[]) => {
-        setCart(
-          items.map((item) => ({
-            ...item.product,
-            quantity: item.quantity,
-            cartItemId: item.id,
-          }))
-        );
-      });
-    }
-  };
+      if (user?.id) {
+        fetchCartItems(user.id).then((items: CartItemFromApi[]) => {
+          setCart(
+            items.map((item) => ({
+              ...item.product,
+              quantity: item.quantity,
+              cartItemId: item.id,
+            }))
+          );
+        });
+      }
+    };
 
-  window.addEventListener('user-login', handleLogin);
-  return () => window.removeEventListener('user-login', handleLogin);
-}, []);
-
+    window.addEventListener('user-login', handleLogin);
+    return () => window.removeEventListener('user-login', handleLogin);
+  }, []);
 
   const addToCart = async (product: Product, quantity: number = 1) => {
-  const stored = localStorage.getItem('user');
-  if (!stored) return;
+    const stored = localStorage.getItem('user');
+    if (!stored) return;
 
-  const userId = JSON.parse(stored).id;
-  if (!userId) return;
+    const userId = JSON.parse(stored).id;
+    if (!userId) return;
 
-  try {
-    await addToCartApi(userId, product.id, quantity);
+    try {
+      await addToCartApi(userId, product.id, quantity);
 
-    setCart((prev) => {
-      const existing = prev.find((p) => p.id === product.id);
-      const maxStock = product.stock ?? Infinity;
-      const safeQuantity = Math.min(quantity, maxStock);
+      setCart((prev) => {
+        const existing = prev.find((p) => p.id === product.id);
+        const maxStock = product.stock ?? Infinity;
+        const safeQuantity = Math.min(quantity, maxStock);
 
-      if (existing) {
-        return prev.map((p) =>
-          p.id === product.id
-            ? {
-                ...p,
-                quantity: Math.min(p.quantity + safeQuantity, maxStock),
-              }
-            : p
-        );
-      }
+        if (existing) {
+          return prev.map((p) =>
+            p.id === product.id
+              ? {
+                  ...p,
+                  quantity: Math.min(p.quantity + safeQuantity, maxStock),
+                }
+              : p
+          );
+        }
 
-      return [...prev, { ...product, quantity: safeQuantity }];
-    });
-  } catch (err) {
-    console.error('Ürün sepete eklenirken hata oluştu:', err);
-  }
-};
+        return [...prev, { ...product, quantity: safeQuantity }];
+      });
+    } catch (err) {
+      console.error('Ürün sepete eklenirken hata oluştu:', err);
+    }
+  };
 
   const removeFromCart = async (productId: string) => {
     const item = cart.find((p) => p.id === productId);
@@ -167,6 +172,50 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const completePurchase = async () => {
+    const stored = localStorage.getItem('user');
+    if (!stored) return;
+
+    const payload = cart.map((item) => ({
+      productId: item.id,
+      quantity: item.quantity,
+    }));
+
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/CartItems/purchase`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (res.status === 409) {
+        const data = await res.json();
+        setOutOfStockItems(data.outOfStockItems || []);
+        setShowOutOfStockModal(true);
+        return;
+      }
+
+      if (!res.ok) throw new Error('Satın alma işlemi başarısız.');
+
+      await clearCart();
+      alert('Satın alma işlemi başarılı!');
+    } catch (err) {
+      console.error(err);
+      alert('Satın alma sırasında bir hata oluştu.');
+    }
+  };
+
+  const handleOutOfStockClose = async () => {
+    for (const name of outOfStockItems) {
+      const product = cart.find((p) => p.name === name);
+      if (product) {
+        await removeFromCart(product.id);
+      }
+    }
+    setShowOutOfStockModal(false);
+    setOutOfStockItems([]);
+  };
+
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
@@ -178,6 +227,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
         clearCart,
         increaseQuantity,
         decreaseQuantity,
+        completePurchase,
+        outOfStockItems,
+        showOutOfStockModal,
+        handleOutOfStockClose,
         totalItems,
       }}
     >

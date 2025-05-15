@@ -31,28 +31,33 @@ export default function Sidebar() {
   { id: string; code: string; name: string }[] | null
 >(null);
   const sidebarRef = useRef<HTMLDivElement>(null);
+  const bridgeRef = useRef<HTMLDivElement>(null);
+
 
   useEffect(() => {
     fetchProductHierarchy().then(setItems).catch(() => setItems([]));
   }, []);
 
   useEffect(() => {
-    function handleMouseLeave(e: MouseEvent) {
-      if (
-        sidebarRef.current &&
-        !sidebarRef.current.contains(e.relatedTarget as Node)
-      ) {
-        setHoveredCategoryId(null);
-        setHoveredGroupId(null);
-        setHoveredSubGroupProducts(null);
-      }
+  function handleMouseLeave(e: MouseEvent) {
+    if (
+      sidebarRef.current?.contains(e.relatedTarget as Node) ||
+      bridgeRef.current?.contains(e.relatedTarget as Node)
+    ) {
+      return; // Sidebar veya köprü üzerinden çıkmadıysa hiçbir şey yapma
     }
-    const el = sidebarRef.current;
-    if (el) el.addEventListener('mouseleave', handleMouseLeave);
-    return () => {
-      if (el) el.removeEventListener('mouseleave', handleMouseLeave);
-    };
-  }, []);
+    setHoveredCategoryId(null);
+    setHoveredGroupId(null);
+    setHoveredSubGroupProducts(null);
+  }
+
+  const sidebarEl = sidebarRef.current;
+  if (sidebarEl) sidebarEl.addEventListener('mouseleave', handleMouseLeave);
+  return () => {
+    if (sidebarEl) sidebarEl.removeEventListener('mouseleave', handleMouseLeave);
+  };
+}, []);
+
 
   return (
     <aside
@@ -109,6 +114,13 @@ export default function Sidebar() {
           </li>
         ))}
       </ul>
+
+      {hoveredSubGroupProducts && (
+  <div
+    ref={bridgeRef}
+    className="fixed top-24 left-[256px] w-[16px] h-[36rem] z-[9998]"
+  />
+)}
 
       {hoveredSubGroupProducts && (
   <div className="fixed top-24 left-[270px] w-[48rem] h-[36rem] bg-white shadow-xl border p-4 z-[9999] rounded overflow-y-auto">

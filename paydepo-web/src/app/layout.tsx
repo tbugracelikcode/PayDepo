@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import ClientLayoutWrapper from './ClientLayoutWrapper';
 import { CartProvider } from '@/context/CartContext';
+import GlobalLoader from '@/components/common/GlobalLoader';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -29,8 +30,9 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-gray-50`}
       >
+          
         <CartProvider>
-          <ClientLayoutWrapper>{children}</ClientLayoutWrapper>
+          <ClientLayoutWrapper> <GlobalLoader />{children}</ClientLayoutWrapper>
         </CartProvider>
       </body>
     </html>

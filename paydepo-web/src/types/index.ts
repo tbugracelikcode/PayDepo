@@ -1,6 +1,6 @@
 // src/types/index.ts
 export interface ProductCategory {
-    Id: string;       // GUID
+    Id: string;     
     Name: string;
   }
   
