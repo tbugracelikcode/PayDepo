@@ -1,10 +1,21 @@
 'use client';
 
 import { fetchProductById } from '@/lib/api';
-import { Product } from '@/types/models';
+import { Product, CurrentAccountCard, GrandTotalStockMovement, Warehouse } from '@/types/models';
 import { useCart } from '@/context/CartContext';
 import Image from 'next/image';
 import { use, useEffect, useState } from 'react';
+
+const warehouseCodeMap: Record<string, string> = {
+  'İzmir': 'B', 'Muğla': 'B', 'Manisa': 'B', 'Aydın': 'B', 'Balıkesir': 'B', 'Çanakkale': 'B', 'Bursa': 'B',
+  'Kütahya': 'B', 'Uşak': 'B', 'Afyonkarahisar': 'B', 'Tekirdağ': 'B', 'Edirne': 'B', 'Kırklareli': 'B', 'Yalova': 'B',
+  'Van': 'D', 'Ağrı': 'D', 'Iğdır': 'D', 'Bitlis': 'D', 'Hakkari': 'D', 'Erzurum': 'D', 'Erzincan': 'D',
+  'Kars': 'D', 'Ardahan': 'D', 'Muş': 'D', 'Bingöl': 'D', 'Tunceli': 'D', 'Elazığ': 'D', 'Malatya': 'D',
+  'Trabzon': 'K', 'Rize': 'K', 'Giresun': 'K', 'Ordu': 'K', 'Samsun': 'K', 'Sinop': 'K', 'Zonguldak': 'K',
+  'Bartın': 'K', 'Karabük': 'K', 'Amasya': 'K', 'Tokat': 'K', 'Bayburt': 'K', 'Gümüşhane': 'K', 'Çorum': 'K',
+  'Kastamonu': 'K', 'Artvin': 'K',
+  'Adana': 'G', 'Mersin': 'G', 'Hatay': 'G', 'Kahramanmaraş': 'G', 'Osmaniye': 'G', 'Gaziantep': 'G', 'Kilis': 'G',
+};
 
 type Props = {
   params: Promise<{ productId: string; lang: string }>;
@@ -16,11 +27,51 @@ export default function ProductDetailPage({ params }: Props) {
   const [product, setProduct] = useState<Product | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [errorMsg, setErrorMsg] = useState('');
+  const [regionalStock, setRegionalStock] = useState<number | null>(null);
+  const [mainStock, setMainStock] = useState<number | null>(null);
 
   useEffect(() => {
     fetchProductById(productId)
       .then(setProduct)
       .catch(console.error);
+  }, [productId]);
+
+  useEffect(() => {
+    const fetchStock = async () => {
+      try {
+        const stored = localStorage.getItem('user');
+        const user: CurrentAccountCard | null = stored ? JSON.parse(stored) : null;
+        const city = user?.city || '';
+        const regionCode = warehouseCodeMap[city] ?? 'B';
+
+        const [warehouses, stockMovements]: [Warehouse[], GrandTotalStockMovement[]] = await Promise.all([
+          fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/Warehouses`).then(res => res.json()),
+          fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/GrandTotalStockMovements`).then(res => res.json()),
+        ]);
+
+        const localWarehouse = warehouses.find(w => w.code === regionCode && !w.isPrivate);
+        const privateWarehouse = warehouses.find(w => w.isPrivate);
+
+        const regional = stockMovements
+          .filter(sm => sm.productId === productId && sm.warehouseId === localWarehouse?.id)
+          .reduce((sum, sm) => sum + Number(sm.quantity), 0);
+
+        const main = stockMovements
+          .filter(sm =>
+            sm.productId === productId &&
+            sm.warehouseId !== localWarehouse?.id &&
+            sm.warehouseId !== privateWarehouse?.id
+          )
+          .reduce((sum, sm) => sum + Number(sm.quantity), 0);
+
+        setRegionalStock(regional);
+        setMainStock(main);
+      } catch (err) {
+        console.error('Stok verisi alınamadı:', err);
+      }
+    };
+
+    fetchStock();
   }, [productId]);
 
   const handleQuantityChange = (value: number) => {
@@ -65,7 +116,6 @@ export default function ProductDetailPage({ params }: Props) {
       </div>
 
       <div className="text-[18px] text-gray-700 font-medium">{product.code ?? '—'}</div>
-
       <h1 className="text-[26px] font-bold">{product.name}</h1>
 
       {product.imagePath_ && (
@@ -84,14 +134,18 @@ export default function ProductDetailPage({ params }: Props) {
 
       <div className="text-gray-600">
         <span className="font-semibold">Fiyat:</span>{' '}
-        <span className="text-blue-600 font-bold text-xl">
-          {product.sellerPrice.toFixed(2)} ₺
-        </span>
+        <span className="text-blue-600 font-bold text-xl">{product.sellerPrice.toFixed(2)} ₺</span>
       </div>
 
       <div className="text-gray-600">
-        <span className="font-semibold">Stok Miktarı:</span> {product.stock ?? '—'}
+        <span className="font-semibold">Bölge Depo Miktarı:</span> {regionalStock ?? '—'}
       </div>
+
+      <div className="text-gray-600">
+        <span className="font-semibold">Ana Depo Miktarı:</span> {mainStock ?? '—'}
+      </div>
+
+  
 
       <div className="text-gray-600">
         <span className="font-semibold">Özellikler:</span> {product.description_ ?? '—'}

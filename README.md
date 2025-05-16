@@ -1,95 +1,126 @@
 # Paydepo
 
-Paydepo is a professional e-commerce platform designed for the Turkish technology market. It allows distributors and small sellers to list and manage products such as RAM, monitors, cables, and more, while providing robust inventory and financial management.
+Paydepo is a full-featured e-commerce platform tailored for the Turkish technology market. It empowers distributors and small vendors to list and manage technology products such as RAM, processors, monitors, cables, and more. The system supports comprehensive inventory tracking, stock movement between warehouses, user management, and sales flow.
 
 ---
 
-## 📉 Project Status
+## 📈 Project Highlights
 
-* ✅ API and Next.js frontend are integrated into a single monorepo.
-* ✅ Stock management and cart system are fully functional.
-* ✅ Git version control with GitHub is live.
-* ⏳ Localization, user authentication, and checkout system will be implemented.
+- ✅ Multi-layer monorepo with **Next.js** frontend and **.NET 8 Web API** backend
+- ✅ Complete stock and warehouse management system
+- ✅ Fully functional cart system with stock validation
+- ✅ Dynamic category > group > sub-group > product sidebar
+- ✅ Search modal with autocomplete and hierarchical results
+- ✅ Product detail pages with stock info and add-to-cart
+- ✅ Cart stored in database and localStorage
+- ✅ User registration and login
+- ✅ Mobile-responsive, animated and accessible UI
+- ✅ GitHub integrated with commit history
 
 ---
 
-## 🎓 Technologies Used
+## 🧱 Technologies Used
 
 ### Frontend (Next.js - `paydepo-web`)
 
-* React 18 (App Router)
-* TypeScript
-* Tailwind CSS
-* Context API for cart state
-* LocalStorage for persistence
-* Framer Motion (for animations)
+- Next.js 14 (App Router)
+- React 18
+- TypeScript
+- Tailwind CSS
+- Context API (Cart)
+- Framer Motion (animations)
+- Lucide React (icons)
+- LocalStorage + DB sync for persistence
+- Global loading spinner and modal system
 
 ### Backend (ASP.NET Core - `PaydepoAPI`)
 
-* ASP.NET Core Web API
-* Entity Framework Core
-* SQL Server
-* Swagger for API documentation
-* Guid-based IDs for all entities
+- .NET 8 Web API
+- Entity Framework Core (Code First)
+- MS SQL Server
+- Swagger (Swashbuckle)
+- Guid-based IDs
+- Clean Architecture (N-layered structure)
 
 ---
 
-## 🌎 Core Modules
+## 📦 Modules Overview
 
-### Stock Management
+### 📦 Inventory & Stock
 
-* `ProductCategories` > `ProductGroups` > `SubProductGroups` > `Products`
-* `Brands`
-* `Warehouses`, `WarehouseLimits`
-* `GrandTotalStockMovements`, `ByDateStockMovements`
+- `ProductCategories` → `ProductGroups` → `SubProductGroups` → `Products`
+- `Brands`, `Warehouses`, `WarehouseLimits`
+- `GrandTotalStockMovements`, `ByDateStockMovements`
+- Stock consumption logic on order (FIFO-like by warehouse priority)
 
-### Financial Management
+### 👤 User Management
 
-* `Currencies`
-* `CurrentAccountCards`
+- `CurrentAccountCards` for user/customer storage
+- Registration form with masked fields and dynamic dropdowns
+- Automatic customer `Code` generation: `{city-plate}-{last5(taxNumber)}`
+- Modal-based user info view & edit in Navbar
+- Validation and update with redirect to login
 
-### Cart System
+### 🛒 Cart System
 
-* Product detail page with stock awareness
-* Quantity management ("+", "-") with stock validation
-* Persistent cart via localStorage
-* Cart badge in Navbar with real-time updates
+- CartContext + CartItems API integration
+- Quantity increment/decrement with live stock check
+- UI modal for out-of-stock during checkout
+- Stock is consumed upon purchase
+- Persistent cart storage (localStorage + backend DB)
+
+### 🔍 Smart Search
+
+- Real-time search modal with debounce
+- Matching on product, category, group, sub-group
+- Breadcrumb-based results with links
 
 ---
 
-## 🔄 Upcoming Features
+## 🧭 UI / UX Features
 
-* [ ] Internationalization (i18n)
-* [ ] User registration and login
-* [ ] Order checkout and history
-* [ ] Admin panel for product and stock management
-* [ ] Advanced search with filters and autocomplete
-* [ ] Payment gateway integration
+- Responsive layout with sticky Navbar & collapsible Sidebar
+- Sidebar with category > group > sub-group flow
+- Sub-group hover → show products in modal on right
+- User avatar with dropdown: info modal, orders, logout
+- Global route change spinner
+- Clean form layouts with validation messages
 
 ---
 
-## 🔧 Local Setup
+## ⏭️ Upcoming Features
+
+- [ ] Order history
+- [ ] Admin dashboard
+- [ ] Internationalization (i18n)
+- [ ] Payment gateway integration (iyzico or Stripe)
+- [ ] Product reviews and ratings
+- [ ] Email notifications
+
+---
+
+## 🧪 Local Development
 
 ### Prerequisites
 
-* Node.js >= 18
-* .NET 8 SDK
-* SQL Server (or LocalDB)
+- Node.js 18+
+- .NET 8 SDK
+- SQL Server / LocalDB
 
-### Run Backend
+### Setup & Run Backend
 
 ```bash
 cd PaydepoAPI
-# Update appsettings.json with your DB string
+# Update appsettings.json with your connection string
 dotnet ef database update
 dotnet run
 ```
 
-### Run Frontend
+### Setup & Run Frontend
 
 ```bash
 cd paydepo-web
-cp .env.example .env.local # Create your environment config
+cp .env.example .env.local
 npm install
 npm run dev
 ```
@@ -98,4 +129,4 @@ npm run dev
 
 ## 📃 License
 
-This project is licensed under the MIT License. See `LICENSE` for more information.
+MIT License — see `LICENSE` file for details.

@@ -108,6 +108,7 @@ export interface Currency {
     productCategoryId: string;
     warehouseLimitId: string;
     quantity: number;
+    warehouse?: Warehouse;
   }
   
   export interface ByDateStockMovement {

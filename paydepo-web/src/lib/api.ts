@@ -132,6 +132,15 @@ export async function clearUserCart(userId: string) {
   });
 }
 
+export async function fetchProductByIdWithStock(productId: string, regionCode: string) {
+  const res = await fetch(
+    `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/Products/${productId}/stock?regionCode=${regionCode}`
+  );
+  if (!res.ok) throw new Error('Ürün stok bilgisi alınamadı');
+  return res.json();
+}
+
+
 
 
 
