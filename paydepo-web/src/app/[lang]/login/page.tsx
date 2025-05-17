@@ -10,30 +10,39 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const router = useRouter();
 
-  const handleLogin = async () => {
-    try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/Auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier, password }),
-      });
+ const handleLogin = async () => {
+  try {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/Auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifier, password }),
+    });
 
-      if (!res.ok) {
-        const data = await res.json();
-        setError(data.message || 'Giriş başarısız');
-        return;
-      }
-
-      const user = await res.json();
-      localStorage.setItem('user', JSON.stringify(user));
-      router.push('/tr'); 
-      localStorage.setItem('user', JSON.stringify(user));
-window.dispatchEvent(new Event('user-login'));
-
-    } catch {
-      setError('Sunucu hatası');
+    if (!res.ok) {
+      const data = await res.json();
+      setError(data.message || 'Giriş başarısız');
+      return;
     }
-  };
+
+    const basicUser = await res.json();
+
+    // Giriş başarılı, şimdi kullanıcı detaylarını çek
+    const detailRes = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/CurrentAccountCards/${basicUser.id}`);
+    if (!detailRes.ok) {
+      setError('Kullanıcı detayları alınamadı');
+      return;
+    }
+
+    const fullUser = await detailRes.json();
+
+    localStorage.setItem('user', JSON.stringify(fullUser));
+    window.dispatchEvent(new Event('user-login'));
+    router.push('/tr');
+  } catch {
+    setError('Sunucu hatası');
+  }
+};
+
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100">

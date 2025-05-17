@@ -140,6 +140,27 @@ export async function fetchProductByIdWithStock(productId: string, regionCode: s
   return res.json();
 }
 
+export async function loginUser(username: string, password: string) {
+  const loginRes = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/Auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password }),
+  });
+
+  if (!loginRes.ok) throw new Error('Giriş başarısız.');
+
+  const loginData = await loginRes.json();
+
+  const userDetailRes = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/CurrentAccountCards/${loginData.userId}`);
+  if (!userDetailRes.ok) throw new Error('Kullanıcı bilgileri alınamadı.');
+
+  const userDetails = await userDetailRes.json();
+
+  localStorage.setItem('user', JSON.stringify(userDetails));
+
+  window.dispatchEvent(new Event('user-login'));
+}
+
 
 
 

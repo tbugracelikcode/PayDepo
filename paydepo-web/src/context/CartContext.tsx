@@ -173,13 +173,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const completePurchase = async () => {
-    const stored = localStorage.getItem('user');
-    if (!stored) return;
+    const user = getUser();
+    if (!user) return;
 
-    const payload = cart.map((item) => ({
-      productId: item.id,
-      quantity: item.quantity,
-    }));
+    const payload = {
+      user,
+      items: cart.map((item) => ({
+        productId: item.id,
+        quantity: item.quantity,
+      })),
+    };
 
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/CartItems/purchase`, {

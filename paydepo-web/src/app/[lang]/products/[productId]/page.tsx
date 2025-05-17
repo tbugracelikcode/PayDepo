@@ -75,17 +75,19 @@ export default function ProductDetailPage({ params }: Props) {
   }, [productId]);
 
   const handleQuantityChange = (value: number) => {
-    if (!product?.stock) return;
-    if (value > product.stock) {
-      setErrorMsg('Ürünü sepete eklemek istediğiniz miktar, stok miktarını aşmıştır.');
-      setTimeout(() => setErrorMsg(''), 3000);
-    } else if (value < 1) {
-      setErrorMsg('Sepete eklenen miktar 0 olamaz.');
-      setTimeout(() => setErrorMsg(''), 3000);
-    } else {
-      setQuantity(value);
-    }
-  };
+  const totalAvailable = (regionalStock ?? 0) + (mainStock ?? 0);
+
+  if (value > totalAvailable) {
+    setErrorMsg('Stok miktarını aşan ürün adedi girilemez.');
+    setTimeout(() => setErrorMsg(''), 3000);
+  } else if (value < 1) {
+    setErrorMsg('Sepete eklenen miktar 0 olamaz.');
+    setTimeout(() => setErrorMsg(''), 3000);
+  } else {
+    setQuantity(value);
+  }
+};
+
 
   const handleAddToCart = async () => {
     const stored = localStorage.getItem('user');
@@ -153,13 +155,13 @@ export default function ProductDetailPage({ params }: Props) {
 
       <div className="flex items-center gap-4 mt-4">
         <input
-          type="number"
-          min={1}
-          max={product.stock}
-          value={quantity}
-          onChange={(e) => handleQuantityChange(Number(e.target.value))}
-          className="w-20 border rounded px-2 py-1 text-center"
-        />
+  type="number"
+  min={1}
+  max={(regionalStock ?? 0) + (mainStock ?? 0)}
+  value={quantity}
+  onChange={(e) => handleQuantityChange(Number(e.target.value))}
+  className="w-20 border rounded px-2 py-1 text-center"
+/>
         <button
           onClick={handleAddToCart}
           className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition"
