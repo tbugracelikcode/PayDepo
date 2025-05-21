@@ -2,6 +2,7 @@
 
 import { useCart } from '@/context/CartContext';
 import Link from 'next/link';
+import { useState } from 'react';
 
 export default function CartPage() {
   const {
@@ -16,10 +17,38 @@ export default function CartPage() {
     handleOutOfStockClose,
   } = useCart();
 
+  const [showPermissionModal, setShowPermissionModal] = useState(false);
+
   const total = cart.reduce(
     (sum, item) => sum + item.sellerPrice * item.quantity,
     0
   );
+
+  const handleCompletePurchase = async () => {
+    const userType = localStorage.getItem('userType');
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+    if (userType === 'bayii') {
+      try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/CurrentAccountCards/${user.id}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.isSalesPurchasePermitted === true) {
+            completePurchase();
+          } else {
+            setShowPermissionModal(true);
+            setTimeout(() => setShowPermissionModal(false), 4000);
+          }
+        } else {
+          alert('Bayi bilgisi alınamadı.');
+        }
+      } catch {
+        alert('Sunucu hatası');
+      }
+    } else {
+      completePurchase();
+    }
+  };
 
   return (
     <div className="p-6 max-w-4xl mx-auto relative">
@@ -78,7 +107,7 @@ export default function CartPage() {
                 Sepeti Temizle
               </button>
               <button
-                onClick={completePurchase}
+                onClick={handleCompletePurchase}
                 className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
               >
                 Satın Al
@@ -117,6 +146,19 @@ export default function CartPage() {
             >
               Tamam
             </button>
+          </div>
+        </div>
+      )}
+
+      {showPermissionModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+          <div className="bg-white p-6 rounded shadow-lg max-w-md w-full">
+            <h2 className="text-xl font-bold text-yellow-600 mb-4 text-center">
+              Satın Alma İşlemi Bekletiliyor
+            </h2>
+            <p className="text-center text-gray-700">
+              Satın alma işleminizin tamamlanabilmesi için belgelerinizin onaylanması gerekmektedir.
+            </p>
           </div>
         </div>
       )}

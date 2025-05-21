@@ -10,39 +10,41 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const router = useRouter();
 
- const handleLogin = async () => {
-  try {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/Auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ identifier, password }),
-    });
+  const handleLogin = async () => {
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/Auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier, password }),
+      });
 
-    if (!res.ok) {
-      const data = await res.json();
-      setError(data.message || 'Giriş başarısız');
-      return;
+      if (!res.ok) {
+        setError('Giriş bilgileri hatalı.');
+        return;
+      }
+
+      const basicUser = await res.json();
+
+      // userType'a göre ilgili detay endpointine git
+      const detailEndpoint = basicUser.type === 'bayii'
+        ? `CurrentAccountCards/${basicUser.id}`
+        : `Users/${basicUser.id}`;
+
+      const detailRes = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/${detailEndpoint}`);
+      if (!detailRes.ok) {
+        setError(basicUser.type === 'bayii' ? 'Bayii bilgileri alınamadı.' : 'Kullanıcı bilgileri alınamadı.');
+        return;
+      }
+
+      const fullUser = await detailRes.json();
+      localStorage.setItem('user', JSON.stringify(fullUser));
+      localStorage.setItem('userType', basicUser.type);
+      window.dispatchEvent(new Event('user-login'));
+      router.push('/tr');
+    } catch {
+      setError('Sunucu hatası');
     }
-
-    const basicUser = await res.json();
-
-    // Giriş başarılı, şimdi kullanıcı detaylarını çek
-    const detailRes = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/CurrentAccountCards/${basicUser.id}`);
-    if (!detailRes.ok) {
-      setError('Kullanıcı detayları alınamadı');
-      return;
-    }
-
-    const fullUser = await detailRes.json();
-
-    localStorage.setItem('user', JSON.stringify(fullUser));
-    window.dispatchEvent(new Event('user-login'));
-    router.push('/tr');
-  } catch {
-    setError('Sunucu hatası');
-  }
-};
-
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100">
@@ -73,14 +75,17 @@ export default function LoginPage() {
         </button>
 
         <p className="mt-6 text-center text-sm text-gray-500">
-          Hesabın yok mu?{' '}
-          <Link href="/tr/register" className="text-blue-600 hover:underline">
-            Kayıt oluştur
-          </Link>
+          Hesabınız yok mu?
         </p>
+        <div className="flex justify-center gap-4 mt-2">
+          <Link href="/tr/register" className="text-blue-600 hover:underline text-sm">
+            Bayii Kaydı
+          </Link>
+          <Link href="/tr/registeruser" className="text-blue-600 hover:underline text-sm">
+            Kullanıcı Kaydı
+          </Link>
+        </div>
       </div>
     </div>
   );
 }
-
- 

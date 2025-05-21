@@ -7,15 +7,27 @@ import Image from 'next/image';
 import { use, useEffect, useState } from 'react';
 
 const warehouseCodeMap: Record<string, string> = {
+  // Batı (Ege + Marmara)
   'İzmir': 'B', 'Muğla': 'B', 'Manisa': 'B', 'Aydın': 'B', 'Balıkesir': 'B', 'Çanakkale': 'B', 'Bursa': 'B',
   'Kütahya': 'B', 'Uşak': 'B', 'Afyonkarahisar': 'B', 'Tekirdağ': 'B', 'Edirne': 'B', 'Kırklareli': 'B', 'Yalova': 'B',
+  'İstanbul': 'B', 'Kocaeli': 'B', 'Sakarya': 'B', 'Bilecik': 'B',
+
+  // Doğu (Doğu Anadolu + Güneydoğu Anadolu)
   'Van': 'D', 'Ağrı': 'D', 'Iğdır': 'D', 'Bitlis': 'D', 'Hakkari': 'D', 'Erzurum': 'D', 'Erzincan': 'D',
   'Kars': 'D', 'Ardahan': 'D', 'Muş': 'D', 'Bingöl': 'D', 'Tunceli': 'D', 'Elazığ': 'D', 'Malatya': 'D',
+  'Şanlıurfa': 'D', 'Diyarbakır': 'D', 'Mardin': 'D', 'Batman': 'D', 'Siirt': 'D', 'Şırnak': 'D', 'Adıyaman': 'D',
+
+  // Kuzey (Karadeniz)
   'Trabzon': 'K', 'Rize': 'K', 'Giresun': 'K', 'Ordu': 'K', 'Samsun': 'K', 'Sinop': 'K', 'Zonguldak': 'K',
   'Bartın': 'K', 'Karabük': 'K', 'Amasya': 'K', 'Tokat': 'K', 'Bayburt': 'K', 'Gümüşhane': 'K', 'Çorum': 'K',
-  'Kastamonu': 'K', 'Artvin': 'K',
+  'Kastamonu': 'K', 'Artvin': 'K', 'Bolu': 'K', 'Düzce': 'K',
+
+  // Güney (Akdeniz + İç Anadolu)
   'Adana': 'G', 'Mersin': 'G', 'Hatay': 'G', 'Kahramanmaraş': 'G', 'Osmaniye': 'G', 'Gaziantep': 'G', 'Kilis': 'G',
+  'Nevşehir': 'G', 'Niğde': 'G', 'Aksaray': 'G', 'Karaman': 'G', 'Konya': 'G', 'Kayseri': 'G',
+  'Ankara': 'G', 'Kırıkkale': 'G', 'Yozgat': 'G', 'Kırşehir': 'G', 'Sivas': 'G', 'Eskişehir': 'G', 'Çankırı': 'G',
 };
+
 
 type Props = {
   params: Promise<{ productId: string; lang: string }>;

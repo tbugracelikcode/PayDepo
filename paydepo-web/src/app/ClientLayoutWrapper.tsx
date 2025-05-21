@@ -10,7 +10,7 @@ export default function ClientLayoutWrapper({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const hideLayout = pathname === '/tr/login' || pathname === '/tr/register';
+  const hideLayout = pathname === '/tr/login' || pathname === '/tr/register'|| pathname === '/tr/registeruser';
 
   if (hideLayout) {
     return <>{children}</>;

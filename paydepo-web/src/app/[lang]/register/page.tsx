@@ -2,7 +2,6 @@
 
 import { useEffect, useState, ChangeEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import type { CurrentAccountCard } from '@/types/models';
 
 interface Currency {
   id: string;
@@ -54,9 +53,10 @@ interface FormData {
   userName: string;
   currencyId: string;
   currencySearch?: string;
+  category: string;
 }
 
-type Payload = Omit<FormData, 'passwordRepeat' | 'currencySearch'> & { code: string };
+type Payload = Omit<FormData, 'passwordRepeat' | 'currencySearch' | 'category'> & { code: string; category_: number };
 
 export default function RegisterPage() {
   const [currencies, setCurrencies] = useState<Currency[]>([]);
@@ -64,7 +64,7 @@ export default function RegisterPage() {
   const [form, setForm] = useState<FormData>({
     name: '', description_: '', shortName: '', district: '', city: '', country: '', postCode: '',
     tel1: '', gsm: '', responsible: '', eMail: '', web_: '', idNumber: '', taxAdministration: '',
-    taxNumber: '', userPassword: '', passwordRepeat: '', userName: '', currencyId: '', currencySearch: ''
+    taxNumber: '', userPassword: '', passwordRepeat: '', userName: '', currencyId: '', currencySearch: '', category: ''
   });
 
   const [message, setMessage] = useState('');
@@ -91,7 +91,7 @@ export default function RegisterPage() {
   };
 
   const validateForm = () => {
-    const requiredFields: (keyof FormData)[] = ['idNumber', 'taxNumber', 'userName', 'userPassword', 'country', 'city', 'eMail', 'currencyId'];
+    const requiredFields: (keyof FormData)[] = ['idNumber', 'taxNumber', 'userName', 'userPassword', 'country', 'city', 'eMail', 'currencyId', 'category'];
     for (const field of requiredFields) {
       if (!form[field] || (field === 'taxNumber' && form.taxNumber.length !== 10)) {
         setMessage('Tüm zorunlu alanlar doldurulmalı ve vergi numarası 10 haneli olmalıdır.');
@@ -106,23 +106,31 @@ export default function RegisterPage() {
   };
 
   const buildPayload = (): Payload => {
-  const rest = { ...form };
-  delete rest.passwordRepeat;
-  delete rest.currencySearch;
+    const rest = { ...form };
+    delete rest.passwordRepeat;
+    delete rest.currencySearch;
 
-  const plateCode = cityPlateMap[rest.city] ?? '00';
-  const taxSuffix = rest.taxNumber.slice(-5);
-  const code = `${plateCode}-${taxSuffix}`;
-
-  return { ...rest, code };
-};
+    const plateCode = cityPlateMap[rest.city] ?? '00';
+    const taxSuffix = rest.taxNumber.slice(-5);
+    const code = `${plateCode}-${taxSuffix}`;
+ const category_ = form.category === 'Teknoloji' ? 1 : 0;
+    return { ...rest, code, category_ };
+  };
 
   const handleSubmit = async () => {
     if (!validateForm()) return;
     const payload = buildPayload();
+
     try {
-      const existing: CurrentAccountCard[] = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/CurrentAccountCards`).then(res => res.json());
-      const isDuplicate = existing.some((x) => x.userName === form.userName || x.eMail === form.eMail);
+      const [existingCACs, existingUsers] = await Promise.all([
+        fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/CurrentAccountCards`).then(res => res.json()),
+        fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/Users`).then(res => res.json())
+      ]);
+
+      const isDuplicate = [...existingCACs, ...existingUsers].some(
+        (x: { userName?: string; eMail?: string }) =>
+          x.userName === form.userName || x.eMail === form.eMail
+      );
 
       if (isDuplicate) {
         setMessage('Bu kullanıcı adı veya e-posta zaten kayıtlı.');
@@ -145,9 +153,14 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100">
       <div className="bg-white p-6 rounded shadow-md w-full max-w-3xl space-y-4">
-        <h1 className="text-2xl font-bold text-blue-700 mb-2 text-center">Yeni Hesap Oluştur</h1>
+        <h1 className="text-2xl font-bold text-blue-700 mb-2 text-center">Yeni Bayii Kaydı</h1>
         {message && <p className="text-red-600 text-center">{message}</p>}
 
+        <div className="grid grid-cols-2 gap-4">
+          <select name="category" value={form.category} onChange={handleChange} className="border p-2 rounded" required>
+            <option value="">Kategori Seçiniz</option>
+            <option value="Teknoloji">Teknoloji</option>
+          </select>
         <div className="grid grid-cols-2 gap-4">
           <input type="text" name="name" placeholder="Ünvan giriniz." value={form.name} onChange={handleChange} className="border p-2 rounded" />
           <input type="text" name="shortName" placeholder="Kısa ad giriniz." value={form.shortName} onChange={handleChange} className="border p-2 rounded" />
@@ -220,6 +233,8 @@ export default function RegisterPage() {
 
           <textarea name="description_" placeholder="Açıklama yazınız." value={form.description_} onChange={handleChange} className="border p-2 rounded col-span-2" />
         </div>
+
+       </div>
 
         <button
           onClick={handleSubmit}

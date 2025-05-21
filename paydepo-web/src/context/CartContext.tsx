@@ -17,13 +17,15 @@ import {
 } from '@/lib/api';
 import type { CartItemFromApi } from '@/types/cart';
 
-type CartItem = Product & {
+const CartContext = createContext<CartContextType | undefined>(undefined);
+
+interface CartItem extends Product {
   quantity: number;
   stock?: number;
   cartItemId?: string;
-};
+}
 
-type CartContextType = {
+interface CartContextType {
   cart: CartItem[];
   addToCart: (product: Product, quantity?: number) => void;
   removeFromCart: (productId: string) => void;
@@ -35,9 +37,7 @@ type CartContextType = {
   showOutOfStockModal: boolean;
   handleOutOfStockClose: () => void;
   totalItems: number;
-};
-
-const CartContext = createContext<CartContextType | undefined>(undefined);
+}
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -162,9 +162,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       await removeFromCart(productId);
     } else {
       setCart((prev) =>
-        prev.map((p) =>
-          p.id === productId ? { ...p, quantity: newQty } : p
-        )
+        prev.map((p) => (p.id === productId ? { ...p, quantity: newQty } : p))
       );
       if (item.cartItemId) {
         await updateCartItemQuantity(item.cartItemId, newQty);
@@ -173,11 +171,39 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const completePurchase = async () => {
-    const user = getUser();
+    let user = getUser();
     if (!user) return;
 
+    const userType = localStorage.getItem('userType');
+
+    if (userType === 'bayii') {
+      try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/CurrentAccountCards/${user.id}`);
+        if (!res.ok) {
+          alert('Bayii bilgileri alınamadı.');
+          return;
+        }
+
+        user = await res.json();
+
+        if (!user.isSalesPurchasePermitted) {
+          alert('Satın alma işleminiz için belgelerinizin onaylanması gerekmektedir.');
+          return;
+        }
+
+        if (!user.code) {
+          alert('Bayii bilgileri eksik: code alanı yok.');
+          return;
+        }
+      } catch (err) {
+        console.error('Bayii bilgileri alınırken hata:', err);
+        return;
+      }
+    }
+
     const payload = {
-      user,
+      userId: user.id,
+      localWarehouseId: user.localWarehouseId,
       items: cart.map((item) => ({
         productId: item.id,
         quantity: item.quantity,
@@ -185,11 +211,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
     };
 
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/CartItems/purchase`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/CartItems/purchase`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        }
+      );
 
       if (res.status === 409) {
         const data = await res.json();
@@ -198,7 +227,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      if (!res.ok) throw new Error('Satın alma işlemi başarısız.');
+      if (!res.ok) {
+        const text = await res.text();
+        console.error('Satın alma API hatası:', text);
+        throw new Error('Satın alma işlemi başarısız.');
+      }
 
       await clearCart();
       alert('Satın alma işlemi başarılı!');

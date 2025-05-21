@@ -1,4 +1,3 @@
-// src/types/models.ts
 
 export interface Currency {
     id: string;
@@ -15,8 +14,6 @@ export interface Currency {
     name?: string;
     description_?: string;
     shortName?: string;
-    customerCode?: string;
-    supplierNo?: string;
     district?: string;
     city?: string;
     country?: string;
@@ -32,6 +29,24 @@ export interface Currency {
     userPassword?: string;
     userName?: string;
     currencyId: string;
+    localWarehouseId: string;
+  }
+
+  export interface User {
+    id: string;
+    name?: string;
+    surName?: string;
+    district?: string;
+    city?: string;
+    country?: string;
+    postCode?: string;
+    tel1?: string;
+    gsm?: string;
+    eMail?: string;
+    idNumber?: string;
+    userPassword?: string;
+    userName?: string;
+    localWarehouseId: string;
   }
   
   export interface Brand {
@@ -121,7 +136,7 @@ export interface Currency {
     quantity: number;
     productEntryQuantity: number;
     productDispatchQuantity: number;
-    date_: string; // ISO date string
+    date_: string; 
     month_: number;
     year_: number;
   }
