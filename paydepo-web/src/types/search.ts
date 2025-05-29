@@ -4,5 +4,7 @@ export type SearchResult = {
     name: string;
     breadcrumb: string;
     code?: string;
+    imagePath_?: string;
+    sellerPrice: number;
   };
   

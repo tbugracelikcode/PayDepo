@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { fetchProductHierarchy } from '@/lib/api';
 import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 
 interface ProductHierarchyItem {
   id: string;
@@ -18,46 +19,52 @@ interface ProductHierarchyItem {
         id: string;
         name: string;
         code: string;
+        imagePath_: string;
       }[];
     }[];
   }[];
 }
+
+const baseImageHost =
+  process.env.NODE_ENV === 'development'
+    ? 'https://localhost:44336'
+    : 'https://paydepo.com.tr';
 
 export default function Sidebar() {
   const [items, setItems] = useState<ProductHierarchyItem[]>([]);
   const [hoveredCategoryId, setHoveredCategoryId] = useState<string | null>(null);
   const [hoveredGroupId, setHoveredGroupId] = useState<string | null>(null);
   const [hoveredSubGroupProducts, setHoveredSubGroupProducts] = useState<
-  { id: string; code: string; name: string }[] | null
->(null);
+    { id: string; code: string; name: string; imagePath_: string }[] | null
+  >(null);
   const sidebarRef = useRef<HTMLDivElement>(null);
   const bridgeRef = useRef<HTMLDivElement>(null);
 
-
   useEffect(() => {
-    fetchProductHierarchy().then(setItems).catch(() => setItems([]));
+    fetchProductHierarchy()
+      .then(setItems)
+      .catch(() => setItems([]));
   }, []);
 
   useEffect(() => {
-  function handleMouseLeave(e: MouseEvent) {
-    if (
-      sidebarRef.current?.contains(e.relatedTarget as Node) ||
-      bridgeRef.current?.contains(e.relatedTarget as Node)
-    ) {
-      return; // Sidebar veya köprü üzerinden çıkmadıysa hiçbir şey yapma
+    function handleMouseLeave(e: MouseEvent) {
+      if (
+        sidebarRef.current?.contains(e.relatedTarget as Node) ||
+        bridgeRef.current?.contains(e.relatedTarget as Node)
+      ) {
+        return;
+      }
+      setHoveredCategoryId(null);
+      setHoveredGroupId(null);
+      setHoveredSubGroupProducts(null);
     }
-    setHoveredCategoryId(null);
-    setHoveredGroupId(null);
-    setHoveredSubGroupProducts(null);
-  }
 
-  const sidebarEl = sidebarRef.current;
-  if (sidebarEl) sidebarEl.addEventListener('mouseleave', handleMouseLeave);
-  return () => {
-    if (sidebarEl) sidebarEl.removeEventListener('mouseleave', handleMouseLeave);
-  };
-}, []);
-
+    const sidebarEl = sidebarRef.current;
+    if (sidebarEl) sidebarEl.addEventListener('mouseleave', handleMouseLeave);
+    return () => {
+      if (sidebarEl) sidebarEl.removeEventListener('mouseleave', handleMouseLeave);
+    };
+  }, []);
 
   return (
     <aside
@@ -96,12 +103,19 @@ export default function Sidebar() {
                             key={sub.id}
                             onMouseEnter={() =>
                               setHoveredSubGroupProducts(
-                                sub.products.map(p => ({ id: p.id, code: p.code, name: p.name }))
+                                sub.products.map((p) => ({
+                                  id: p.id,
+                                  code: p.code,
+                                  name: p.name,
+                                  imagePath_: p.imagePath_,
+                                }))
                               )
                             }
                             className="flex items-center gap-1"
                           >
-                            <span className="text-[16px] text-gray-600 cursor-pointer">{sub.name}</span>
+                            <span className="text-[16px] text-gray-600 cursor-pointer">
+                              {sub.name}
+                            </span>
                             <ChevronRight size={12} color="#000" />
                           </li>
                         ))}
@@ -116,28 +130,43 @@ export default function Sidebar() {
       </ul>
 
       {hoveredSubGroupProducts && (
-  <div
-    ref={bridgeRef}
-    className="fixed top-24 left-[256px] w-[16px] h-[36rem] z-[9998]"
-  />
-)}
+        <div
+          ref={bridgeRef}
+          className="fixed top-24 left-[256px] w-[16px] h-[36rem] z-[9998]"
+        />
+      )}
 
       {hoveredSubGroupProducts && (
-  <div className="fixed top-24 left-[270px] w-[48rem] h-[36rem] bg-white shadow-xl border p-4 z-[9999] rounded overflow-y-auto">
-    <div className="grid grid-cols-2 gap-4">
-      {hoveredSubGroupProducts.map((prod) => (
-        <Link
-          key={prod.id}
-          href={`/tr/products/${prod.id}`}
-          className="border rounded-[5px] p-2 text-gray-700 text-sm hover:bg-gray-50 transition block"
-        >
-          {prod.code} / {prod.name}
-        </Link>
-      ))}
-    </div>
-  </div>
-)}
+        <div className="fixed top-24 left-[270px] w-[48rem] h-[36rem] bg-white shadow-xl border p-4 z-[9999] rounded overflow-y-auto">
+          <div className="grid grid-cols-2 gap-4">
+            {hoveredSubGroupProducts.map((prod) => {
+              const imageUrl =
+                prod.imagePath_ && prod.imagePath_.startsWith('/')
+                  ? `${baseImageHost}${prod.imagePath_.trim()}`
+                  : `${baseImageHost}/global/images/no-image.png`;
 
+              return (
+                <Link
+                  key={prod.id}
+                  href={`/tr/products/${prod.id}`}
+                  className="bg-white shadow-md hover:shadow-lg rounded-[6px] p-2 text-gray-700 text-sm transition flex items-center gap-3"
+                >
+                  <div className="relative w-12 h-12 shrink-0 bg-gray-50 rounded">
+                    <Image
+                      src={imageUrl}
+                      alt={prod.name}
+                      fill
+                      className="object-contain rounded"
+                      sizes="48px"
+                    />
+                  </div>
+                  <span>{prod.name}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </aside>
   );
 }

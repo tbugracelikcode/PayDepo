@@ -89,6 +89,22 @@ export default function Navbar() {
         <SearchModal results={results} onClose={() => setQuery('')} />
       </div>
 
+      {user && localStorage.getItem('userType') === 'bayii' && (
+  user.isSalesPurchasePermitted ? (
+    <Link
+      href="/tr/add-product"
+      className="flex items-center gap-2 text-green-700 border border-green-700 px-3 py-1 rounded hover:bg-green-100 transition"
+    >
+      📦 <span>Ürün Ekle</span>
+    </Link>
+  ) : (
+    <span className="text-sm text-red-600 font-medium">
+      ❌ Belge Onayınız Bulunmamaktadır
+    </span>
+  )
+)}
+
+
       <div className="flex items-center gap-4">
         <Link
           href="/tr/cart"

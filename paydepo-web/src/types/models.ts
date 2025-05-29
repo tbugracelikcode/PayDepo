@@ -30,6 +30,8 @@ export interface Currency {
     userName?: string;
     currencyId: string;
     localWarehouseId: string;
+    isSalesPurchasePermitted: boolean;
+    category_: number;
   }
 
   export interface User {

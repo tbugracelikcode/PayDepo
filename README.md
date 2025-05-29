@@ -1,21 +1,22 @@
 # Paydepo
 
-Paydepo is a full-featured e-commerce platform tailored for the Turkish technology market. It empowers distributors and small vendors to list and manage technology products such as RAM, processors, monitors, cables, and more. The system supports comprehensive inventory tracking, stock movement between warehouses, user management, and sales flow.
+Paydepo is a full-featured e-commerce platform tailored for the Turkish technology market. It empowers distributors and small vendors to list and manage technology products such as RAM, processors, monitors, cables, and more. The system supports comprehensive inventory tracking, regional stock consumption logic, user-based cart management, and dynamic UI features.
 
 ---
 
 ## 📈 Project Highlights
 
 - ✅ Multi-layer monorepo with **Next.js** frontend and **.NET 8 Web API** backend
-- ✅ Complete stock and warehouse management system
-- ✅ Fully functional cart system with stock validation
-- ✅ Dynamic category > group > sub-group > product sidebar
-- ✅ Search modal with autocomplete and hierarchical results
-- ✅ Product detail pages with stock info and add-to-cart
-- ✅ Cart stored in database and localStorage
-- ✅ User registration and login
-- ✅ Mobile-responsive, animated and accessible UI
-- ✅ GitHub integrated with commit history
+- ✅ Complete stock and warehouse management system with regional priority handling
+- ✅ Fully functional cart system with real-time stock validation and out-of-stock UI handling
+- ✅ Dynamic category > group > sub-group > product sidebar with modal-based product previews
+- ✅ Smart search modal with autocomplete and hierarchical breadcrumb results
+- ✅ Product detail pages with per-region stock info and controlled add-to-cart logic
+- ✅ Cart persistence in both localStorage and backend DB (CartItems table)
+- ✅ Member registration for both companies (CurrentAccountCards) and individuals (Users)
+- ✅ Purchase flow includes permission check (`IsSalesPurchasePermitted`) and warehouse stock deduction
+- ✅ Mobile-responsive, animated, accessible UI with spinner & modals
+- ✅ GitHub integrated with structured commit history
 
 ---
 
@@ -27,20 +28,21 @@ Paydepo is a full-featured e-commerce platform tailored for the Turkish technolo
 - React 18
 - TypeScript
 - Tailwind CSS
-- Context API (Cart)
+- Context API (CartContext)
 - Framer Motion (animations)
 - Lucide React (icons)
-- LocalStorage + DB sync for persistence
-- Global loading spinner and modal system
+- LocalStorage + backend DB sync
+- Global spinner, modal, and route transition UX
 
 ### Backend (ASP.NET Core - `PaydepoAPI`)
 
 - .NET 8 Web API
 - Entity Framework Core (Code First)
 - MS SQL Server
-- Swagger (Swashbuckle)
+- Swagger / Swashbuckle
+- Clean Architecture (N-layered)
 - Guid-based IDs
-- Clean Architecture (N-layered structure)
+- Warehouse-aware stock movement logic
 
 ---
 
@@ -51,40 +53,39 @@ Paydepo is a full-featured e-commerce platform tailored for the Turkish technolo
 - `ProductCategories` → `ProductGroups` → `SubProductGroups` → `Products`
 - `Brands`, `Warehouses`, `WarehouseLimits`
 - `GrandTotalStockMovements`, `ByDateStockMovements`
-- Stock consumption logic on order (FIFO-like by warehouse priority)
+- Stok azaltımı: kullanıcı lokasyonuna göre sıralı depo önceliğiyle (local depo → diğerleri)
 
 ### 👤 User Management
 
-- `CurrentAccountCards` for user/customer storage
-- Registration form with masked fields and dynamic dropdowns
-- Automatic customer `Code` generation: `{city-plate}-{last5(taxNumber)}`
-- Modal-based user info view & edit in Navbar
-- Validation and update with redirect to login
+- `CurrentAccountCards` (for commercial users) and `Users` (individuals)
+- Register forms with phone mask, dynamic city/country lists, currency selector
+- Auto code: `{city plate code}-{last 5 of taxNumber}`
+- Modal-based user info display & update (editable)
+- Member-based stock purchase permission (`IsSalesPurchasePermitted`)
 
 ### 🛒 Cart System
 
-- CartContext + CartItems API integration
-- Quantity increment/decrement with live stock check
-- UI modal for out-of-stock during checkout
-- Stock is consumed upon purchase
-- Persistent cart storage (localStorage + backend DB)
+- CartContext with `addToCart`, `update`, `clear`, `purchase` methods
+- CartItems stored in DB and synced to UI
+- Out-of-stock modal when others purchase same product
+- Controlled quantity change buttons with live stock respect
+- Purchase API checks regional warehouse stock and updates it
 
 ### 🔍 Smart Search
 
-- Real-time search modal with debounce
-- Matching on product, category, group, sub-group
-- Breadcrumb-based results with links
+- Live autocomplete modal on Navbar
+- Queries match across products, categories, groups, sub-groups
+- Modal shows breadcrumbs and product links
 
 ---
 
 ## 🧭 UI / UX Features
 
-- Responsive layout with sticky Navbar & collapsible Sidebar
-- Sidebar with category > group > sub-group flow
-- Sub-group hover → show products in modal on right
-- User avatar with dropdown: info modal, orders, logout
-- Global route change spinner
-- Clean form layouts with validation messages
+- Double row Navbar: logo + search + cart + login
+- Sidebar with multi-level category drilldown and modal preview
+- Region-based stock display on product pages
+- Toast messages and modals for purchase and validation feedback
+- Global loading spinner during route changes
 
 ---
 
@@ -93,9 +94,9 @@ Paydepo is a full-featured e-commerce platform tailored for the Turkish technolo
 - [ ] Order history
 - [ ] Admin dashboard
 - [ ] Internationalization (i18n)
-- [ ] Payment gateway integration (iyzico or Stripe)
+- [ ] Payment gateway integration (iyzico / Stripe)
 - [ ] Product reviews and ratings
-- [ ] Email notifications
+- [ ] Email notification system
 
 ---
 
