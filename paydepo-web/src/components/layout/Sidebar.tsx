@@ -69,18 +69,21 @@ export default function Sidebar() {
   return (
     <aside
       ref={sidebarRef}
-      className="w-64 bg-white border-r p-4 h-[calc(100vh-64px)] overflow-y-auto hidden md:block relative"
+      className="w-64 p-4 h-[calc(100vh-64px)] overflow-y-auto hidden md:block relative"
+      style={{
+        backgroundImage: 'linear-gradient(180deg, rgb(0 147 28) 0%, #004418 70%)',
+      }}
     >
-      <ul className="space-y-2">
+      <ul className="space-y-2 text-white">
         {items.map((cat) => (
           <li
             key={cat.id}
-            className="group border rounded px-2 py-1"
+            className="group px-2 py-1 cursor-pointer"
             onMouseEnter={() => setHoveredCategoryId(cat.id)}
           >
-            <div className="flex justify-between items-center cursor-pointer">
-              <span className="text-[20px] font-thin text-gray-800">{cat.name}</span>
-              <ChevronRight size={16} color="#000" />
+            <div className="flex justify-between items-center transition-colors group-hover:text-black">
+              <span className="text-[20px] font-thin">{cat.name}</span>
+              <ChevronRight size={16} color="currentColor" />
             </div>
 
             {hoveredCategoryId === cat.id && (
@@ -89,11 +92,11 @@ export default function Sidebar() {
                   <li
                     key={group.id}
                     onMouseEnter={() => setHoveredGroupId(group.id)}
-                    className="flex flex-col gap-1"
+                    className="flex flex-col gap-1 group"
                   >
-                    <div className="flex items-center gap-1">
-                      <span className="text-[18px] text-gray-700 cursor-pointer">{group.name}</span>
-                      <ChevronRight size={14} color="#000" />
+                    <div className="flex items-center gap-1 transition-colors group-hover:text-black">
+                      <span className="text-[18px]">{group.name}</span>
+                      <ChevronRight size={14} color="currentColor" />
                     </div>
 
                     {hoveredGroupId === group.id && (
@@ -111,12 +114,10 @@ export default function Sidebar() {
                                 }))
                               )
                             }
-                            className="flex items-center gap-1"
+                            className="flex items-center gap-1 group transition-colors group-hover:text-black cursor-pointer"
                           >
-                            <span className="text-[16px] text-gray-600 cursor-pointer">
-                              {sub.name}
-                            </span>
-                            <ChevronRight size={12} color="#000" />
+                            <span className="text-[16px]">{sub.name}</span>
+                            <ChevronRight size={12} color="currentColor" />
                           </li>
                         ))}
                       </ul>
@@ -137,7 +138,13 @@ export default function Sidebar() {
       )}
 
       {hoveredSubGroupProducts && (
-        <div className="fixed top-24 left-[270px] w-[48rem] h-[36rem] bg-white shadow-xl border p-4 z-[9999] rounded overflow-y-auto">
+        <div
+          className="fixed top-24 left-[270px] w-[48rem] h-[36rem] p-4 z-[9999] rounded overflow-y-auto text-white"
+          style={{
+            backgroundImage:
+              'linear-gradient(357deg, rgb(108, 108, 108) 0%, rgb(233, 228, 228) 65%)',
+          }}
+        >
           <div className="grid grid-cols-2 gap-4">
             {hoveredSubGroupProducts.map((prod) => {
               const imageUrl =
@@ -149,9 +156,13 @@ export default function Sidebar() {
                 <Link
                   key={prod.id}
                   href={`/tr/products/${prod.id}`}
-                  className="bg-white shadow-md hover:shadow-lg rounded-[6px] p-2 text-gray-700 text-sm transition flex items-center gap-3"
+                  className="rounded-[6px] p-2 text-white text-sm transition flex items-center gap-3 shadow hover:shadow-xl hover:text-black"
+                  style={{
+                    backgroundImage:
+                      'linear-gradient(rgb(3 193 39) 0%, rgb(0 114 40) 70%)',
+                  }}
                 >
-                  <div className="relative w-12 h-12 shrink-0 bg-gray-50 rounded">
+                  <div className="relative w-12 h-12 shrink-0 bg-white rounded">
                     <Image
                       src={imageUrl}
                       alt={prod.name}
@@ -160,7 +171,7 @@ export default function Sidebar() {
                       sizes="48px"
                     />
                   </div>
-                  <span>{prod.name}</span>
+                  <span className="transition-colors">{prod.name}</span>
                 </Link>
               );
             })}

@@ -14,6 +14,8 @@ Paydepo is a full-featured e-commerce platform tailored for the Turkish technolo
 - ✅ Product detail pages with per-region stock info and controlled add-to-cart logic
 - ✅ Cart persistence in both localStorage and backend DB (CartItems table)
 - ✅ Member registration for both companies (CurrentAccountCards) and individuals (Users)
+- ✅ Product add/edit UI with AI-based category suggestion and optional image upload
+- ✅ Image uploads placed in `/global/images/products/{productId}/...`, with old images replaced if present
 - ✅ Purchase flow includes permission check (`IsSalesPurchasePermitted`) and warehouse stock deduction
 - ✅ Mobile-responsive, animated, accessible UI with spinner & modals
 - ✅ GitHub integrated with structured commit history
@@ -43,6 +45,7 @@ Paydepo is a full-featured e-commerce platform tailored for the Turkish technolo
 - Clean Architecture (N-layered)
 - Guid-based IDs
 - Warehouse-aware stock movement logic
+- AI endpoints for category/image prediction
 
 ---
 
@@ -76,6 +79,13 @@ Paydepo is a full-featured e-commerce platform tailored for the Turkish technolo
 - Live autocomplete modal on Navbar
 - Queries match across products, categories, groups, sub-groups
 - Modal shows breadcrumbs and product links
+- `/search` page with result grid
+
+### 🖼️ Product Management
+
+- Admins/distributors can add products with existing match or AI-suggested category
+- Supports image upload even if product already has an image
+- Image moved to `/global/images/products/{productId}/...` and old image replaced
 
 ---
 
@@ -86,6 +96,7 @@ Paydepo is a full-featured e-commerce platform tailored for the Turkish technolo
 - Region-based stock display on product pages
 - Toast messages and modals for purchase and validation feedback
 - Global loading spinner during route changes
+- Smooth hover shadows and UI feedback
 
 ---
 

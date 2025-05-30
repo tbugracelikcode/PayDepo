@@ -210,26 +210,44 @@ export default function AddProductPage() {
         </div>
       )}
 
-      <h1 className="text-2xl font-bold text-blue-700 mb-6">Yeni Ürün Ekle</h1>
+     <h1 className="text-2xl font-bold mb-6" style={{ color: 'oklch(0.39 0.16 143.2)' }}>
+  Yeni Ürün Ekle
+</h1>
 
       <form onSubmit={handleSubmit} className="flex flex-col md:flex-row gap-10">
         <div className="flex flex-col items-center md:items-start space-y-4 w-full md:w-[40%]">
-          <div className="w-[24rem] h-[24rem] relative border rounded bg-gray-100">
-            {imagePreview && !imagePreview.includes('undefined') && (
-              <Image
-                src={imagePreview}
-                alt="Preview"
-                fill
-                className="object-contain rounded"
-                sizes="384px"
-              />
-            )}
-          </div>
+         <div className="w-[24rem] h-[24rem] relative rounded bg-white shadow-md">
+  {imagePreview && !imagePreview.includes('undefined') && (
+    <Image
+      src={imagePreview}
+      alt="Preview"
+      fill
+      className="object-contain rounded"
+      sizes="384px"
+    />
+  )}
+</div>
 
-          <label className="text-sm px-4 py-2 rounded bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">
-            Görsel Seç
-            <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
-          </label>
+
+         <label
+  className="text-sm px-4 py-2 rounded text-white cursor-pointer transition"
+  style={{
+    backgroundImage: 'linear-gradient(rgb(0, 147, 28), rgb(0, 68, 24))',
+    border: '0px solid black',
+  }}
+  onMouseOver={(e) => {
+    e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(32,189,62), rgb(0,94,33))';
+    e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.2)';
+  }}
+  onMouseOut={(e) => {
+    e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(0, 147, 28), rgb(0, 68, 24))';
+    e.currentTarget.style.boxShadow = 'none';
+  }}
+>
+  Görsel Seç
+  <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
+</label>
+
 
           <div className="w-full">
             <label className="block mb-1 font-medium">Açıklama</label>
@@ -297,9 +315,25 @@ export default function AddProductPage() {
             <input type="text" value={subGroupNames[subGroup] || subGroup} readOnly className="w-full px-4 py-2 border rounded bg-gray-100" />
           </div>
 
-          <button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded w-full">
-            Ürünü Kaydet
-          </button>
+          <button
+  type="submit"
+  className="text-white font-semibold px-6 py-2 rounded w-full transition"
+  style={{
+    backgroundImage: 'linear-gradient(rgb(0, 147, 28), rgb(0, 68, 24))',
+    border: '0px solid black',
+  }}
+  onMouseOver={(e) => {
+    e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(32,189,62), rgb(0,94,33))';
+    e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.2)';
+  }}
+  onMouseOut={(e) => {
+    e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(0, 147, 28), rgb(0, 68, 24))';
+    e.currentTarget.style.boxShadow = 'none';
+  }}
+>
+  Ürünü Kaydet
+</button>
+
         </div>
       </form>
     </div>

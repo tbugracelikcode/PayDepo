@@ -25,7 +25,6 @@ export default function LoginPage() {
 
       const basicUser = await res.json();
 
-      // userType'a göre ilgili detay endpointine git
       const detailEndpoint = basicUser.type === 'bayii'
         ? `CurrentAccountCards/${basicUser.id}`
         : `Users/${basicUser.id}`;
@@ -49,7 +48,12 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100">
       <div className="bg-white p-8 rounded shadow-md w-full max-w-md">
-        <h1 className="text-3xl font-bold mb-6 text-center text-blue-700">Paydepo</h1>
+        <h1
+          className="text-3xl font-bold mb-6 text-center"
+          style={{ color: 'oklch(0.39 0.16 143.2)' }}
+        >
+          Paydepo
+        </h1>
 
         {error && <div className="text-red-600 text-sm mb-4">{error}</div>}
 
@@ -58,18 +62,31 @@ export default function LoginPage() {
           placeholder="Kullanıcı adı veya e-posta"
           value={identifier}
           onChange={(e) => setIdentifier(e.target.value)}
-          className="w-full mb-4 px-4 py-2 border rounded"
+          className="w-full mb-4 px-4 py-2 rounded shadow"
         />
         <input
           type="password"
           placeholder="Şifre"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full mb-6 px-4 py-2 border rounded"
+          className="w-full mb-6 px-4 py-2 rounded shadow"
         />
+
         <button
           onClick={handleLogin}
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded transition"
+          className="w-full text-white font-semibold py-2 rounded transition"
+          style={{
+            border: '0px solid black',
+            backgroundImage: 'linear-gradient(rgb(0, 147, 28), rgb(0, 68, 24))',
+          }}
+          onMouseOver={(e) => {
+            e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(32,189,62), rgb(0,94,33))';
+            e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.2)';
+          }}
+          onMouseOut={(e) => {
+            e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(0, 147, 28), rgb(0, 68, 24))';
+            e.currentTarget.style.boxShadow = 'none';
+          }}
         >
           Giriş Yap
         </button>
@@ -78,10 +95,18 @@ export default function LoginPage() {
           Hesabınız yok mu?
         </p>
         <div className="flex justify-center gap-4 mt-2">
-          <Link href="/tr/register" className="text-blue-600 hover:underline text-sm">
+          <Link
+            href="/tr/register"
+            className="text-sm hover:underline"
+            style={{ color: 'oklch(0.39 0.16 143.2)' }}
+          >
             Bayii Kaydı
           </Link>
-          <Link href="/tr/registeruser" className="text-blue-600 hover:underline text-sm">
+          <Link
+            href="/tr/registeruser"
+            className="text-sm hover:underline"
+            style={{ color: 'oklch(0.39 0.16 143.2)' }}
+          >
             Kullanıcı Kaydı
           </Link>
         </div>

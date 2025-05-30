@@ -122,15 +122,15 @@ export default function ProductDetailPage({ params }: Props) {
     ? `${baseImageHost}${product.imagePath_.trim()}`
     : `${baseImageHost}/global/images/no-image.png`;
 
-  return (
-    <div className="p-6 max-w-7xl mx-auto">
+ return (
+    <div className="p-6 max-w-[90rem] mx-auto">
       <div className="text-sm text-gray-500 mb-4">
         {product.productCategoryName} {'>'} {product.productGroupName} {'>'} {product.subProductGroupName}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr_1fr] gap-8 items-start">
+      <div className="grid grid-cols-1 md:grid-cols-[1.2fr_2fr_1fr] gap-8 items-start">
         {/* Sol: Görsel */}
-        <div className="relative w-full h-[28rem] bg-gray-100 rounded shadow-md hover:shadow-lg transition">
+        <div className="relative w-full h-[33rem] bg-gray-100 rounded shadow-md hover:shadow-lg transition">
           <Image
             src={imageUrl}
             alt={product.name ?? ''}
@@ -157,16 +157,18 @@ export default function ProductDetailPage({ params }: Props) {
             <span className="font-semibold">Ana Depo Miktarı:</span> {mainStock ?? '—'}
           </div>
 
-          <div className="text-gray-600">
-            <span className="font-semibold">Özellikler:</span> {product.description_ ?? '—'}
+          {/* Özellikler */}
+          <div className="mt-6 col-span-2 text-gray-700 text-base leading-relaxed">
+            <h2 className="text-lg font-semibold mb-2">Özellikler:</h2>
+            <p>{product.description_ ?? '—'}</p>
           </div>
         </div>
 
         {/* Sağ: Fiyat + Sepete Ekle */}
         <div className="flex flex-col items-start gap-4 pl-4 border-l">
-          <div className="text-gray-600 text-lg">
+          <div className="text-lg" style={{ color: 'oklch(0.39 0.16 143.2)' }}>
             <span className="font-semibold">Fiyat:</span>{' '}
-            <span className="text-blue-600 font-bold text-xl">₺{product.sellerPrice.toFixed(2)}</span>
+            <span className="font-bold text-xl">₺{product.sellerPrice.toFixed(2)}</span>
           </div>
 
           <div className="flex items-center gap-3">
@@ -180,7 +182,19 @@ export default function ProductDetailPage({ params }: Props) {
             />
             <button
               onClick={handleAddToCart}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition"
+              className="text-white px-6 py-2 rounded-lg transition"
+              style={{
+                border: '0px solid black',
+                backgroundImage: 'linear-gradient(rgb(0, 147, 28) 0%, rgb(0, 68, 24) 70%)',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(32, 189, 62) 0%, rgb(0, 94, 33) 70%)';
+                e.currentTarget.style.boxShadow = '0 4px 10px rgba(0, 0, 0, 0.2)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(0, 147, 28) 0%, rgb(0, 68, 24) 70%)';
+                e.currentTarget.style.boxShadow = 'none';
+              }}
             >
               Sepete Ekle
             </button>

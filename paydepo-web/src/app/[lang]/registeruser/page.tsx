@@ -105,41 +105,59 @@ const payload: Payload = rest;
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100">
       <div className="bg-white p-6 rounded shadow-md w-full max-w-2xl space-y-4">
-        <h1 className="text-2xl font-bold text-blue-700 text-center">Kullanıcı Kaydı</h1>
+        <h1 className="text-2xl font-bold text-center" style={{ color: 'oklch(0.39 0.16 143.2)' }}>
+          Kullanıcı Kaydı
+        </h1>
         {message && <p className="text-red-600 text-center text-sm">{message}</p>}
 
-        <div className="grid grid-cols-2 gap-4"> 
-          <input type="text" name="name" placeholder="İsim giriniz." value={form.name} onChange={handleChange} className="border p-2 rounded" />
-          <input type="text" name="surName" placeholder="Soyisim giriniz." value={form.surName} onChange={handleChange} className="border p-2 rounded" />
-          <input type="text" name="userName" placeholder="Kullanıcı adı giriniz." value={form.userName} onChange={handleChange} className="border p-2 rounded" />
-          <input type="email" name="eMail" placeholder="E-posta adresi" value={form.eMail} onChange={handleChange} className="border p-2 rounded" />
+        <div className="grid grid-cols-2 gap-4">
+          <input name="name" placeholder="İsim giriniz." value={form.name} onChange={handleChange} className="shadow px-3 py-2 rounded" />
+          <input name="surName" placeholder="Soyisim giriniz." value={form.surName} onChange={handleChange} className="shadow px-3 py-2 rounded" />
+          <input name="userName" placeholder="Kullanıcı adı giriniz." value={form.userName} onChange={handleChange} className="shadow px-3 py-2 rounded" />
+          <input name="eMail" type="email" placeholder="E-posta adresi" value={form.eMail} onChange={handleChange} className="shadow px-3 py-2 rounded" />
 
-          <input type="password" name="userPassword" placeholder="Şifre" value={form.userPassword} onChange={handleChange} className="border p-2 rounded" />
-          <input type="password" name="passwordRepeat" placeholder="Şifreyi tekrar giriniz" value={form.passwordRepeat} onChange={handleChange} className="border p-2 rounded" />
+          <input name="userPassword" type="password" placeholder="Şifre" value={form.userPassword} onChange={handleChange} className="shadow px-3 py-2 rounded" />
+          <input name="passwordRepeat" type="password" placeholder="Şifreyi tekrar giriniz" value={form.passwordRepeat} onChange={handleChange} className="shadow px-3 py-2 rounded" />
 
-          <input type="text" name="idNumber" placeholder="Kimlik numarası" value={form.idNumber} onChange={handleChange} className="border p-2 rounded" />
-          <input type="text" name="tel1" placeholder="Telefon" value={form.tel1} onChange={handleChange} className="border p-2 rounded" />
-          <input type="text" name="gsm" placeholder="GSM" value={form.gsm} onChange={handleChange} className="border p-2 rounded" />
+          <input name="idNumber" placeholder="Kimlik numarası" value={form.idNumber} onChange={handleChange} className="shadow px-3 py-2 rounded" />
+          <input name="tel1" placeholder="Telefon" value={form.tel1} onChange={handleChange} className="shadow px-3 py-2 rounded" />
+          <input name="gsm" placeholder="GSM" value={form.gsm} onChange={handleChange} className="shadow px-3 py-2 rounded" />
 
-          <select name="country" value={form.country} onChange={handleChange} className="border p-2 rounded">
+          <select name="country" value={form.country} onChange={handleChange} className="shadow px-3 py-2 rounded">
             <option value="">Ülke Seçiniz</option>
             {countries.map(c => <option key={c} value={c}>{c}</option>)}
           </select>
 
           {form.country === 'Türkiye' ? (
-            <select name="city" value={form.city} onChange={handleChange} className="border p-2 rounded">
+            <select name="city" value={form.city} onChange={handleChange} className="shadow px-3 py-2 rounded">
               <option value="">Şehir Seçiniz</option>
               {turkishCities.map(c => <option key={c} value={c}>{c}</option>)}
             </select>
           ) : (
-            <input type="text" name="city" placeholder="Şehir giriniz." value={form.city} onChange={handleChange} className="border p-2 rounded" />
+            <input name="city" placeholder="Şehir giriniz." value={form.city} onChange={handleChange} className="shadow px-3 py-2 rounded" />
           )}
 
-          <input type="text" name="district" placeholder="İlçe / Mahalle" value={form.district} onChange={handleChange} className="border p-2 rounded" />
-          <input type="text" name="postCode" placeholder="Posta kodu" value={form.postCode} onChange={handleChange} className="border p-2 rounded" />
+          <input name="district" placeholder="İlçe / Mahalle" value={form.district} onChange={handleChange} className="shadow px-3 py-2 rounded" />
+          <input name="postCode" placeholder="Posta kodu" value={form.postCode} onChange={handleChange} className="shadow px-3 py-2 rounded" />
         </div>
 
-        <button onClick={handleSubmit} className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 mt-4">
+        <button
+          onClick={handleSubmit}
+          className="w-full text-white py-2 rounded mt-4"
+          style={{
+            border: '0px solid black',
+            backgroundImage: 'linear-gradient(rgb(0, 147, 28), rgb(0, 68, 24))',
+            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.2)',
+          }}
+          onMouseOver={e => {
+            e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(50, 200, 80), rgb(0, 100, 40))';
+            e.currentTarget.style.boxShadow = '0 6px 16px rgba(0,0,0,0.3)';
+          }}
+          onMouseOut={e => {
+            e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(0, 147, 28), rgb(0, 68, 24))';
+            e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.2)';
+          }}
+        >
           Kayıt Ol
         </button>
       </div>

@@ -58,7 +58,12 @@ export default function CartPage() {
 
   return (
     <div className="p-6 max-w-6xl mx-auto relative">
-      <h1 className="text-3xl font-bold mb-6">Sepetim</h1>
+      <h1
+        className="text-3xl font-bold mb-6"
+        style={{ color: 'oklch(0.39 0.16 143.2)' }}
+      >
+        Sepetim
+      </h1>
 
       {cart.length === 0 ? (
         <p className="text-gray-600">Sepetiniz boş.</p>
@@ -73,9 +78,9 @@ export default function CartPage() {
               return (
                 <li
                   key={item.id}
-                  className="border rounded-xl p-6 flex gap-8 items-center min-h-[10rem] w-full"
+                  className="rounded-xl p-6 flex gap-8 items-center min-h-[10rem] w-full shadow-md"
                 >
-                  <div className="relative w-32 h-32 border rounded bg-gray-100 shrink-0">
+                  <div className="relative w-32 h-32 bg-gray-100 shrink-0 rounded shadow-md">
                     <Image
                       src={imageUrl}
                       alt={item.name ?? ''}
@@ -101,7 +106,10 @@ export default function CartPage() {
                       >
                         +
                       </button>
-                      <span className="ml-4 text-blue-700 font-semibold text-base">
+                      <span
+                        className="ml-4 text-base font-semibold"
+                        style={{ color: 'oklch(0.39 0.16 143.2)' }}
+                      >
                         {item.sellerPrice.toFixed(2)} ₺
                       </span>
                     </div>
@@ -109,7 +117,7 @@ export default function CartPage() {
 
                   <button
                     onClick={() => removeFromCart(item.id)}
-                    className="text-red-500 hover:underline text-sm"
+                    className="text-red-500 hover:underline text-[15px]"
                   >
                     Kaldır
                   </button>
@@ -119,19 +127,46 @@ export default function CartPage() {
           </ul>
 
           <div className="mt-8 flex justify-between items-center flex-wrap gap-4">
-            <div className="text-2xl font-bold text-blue-700">
+            <div
+              className="text-2xl font-bold"
+              style={{ color: 'oklch(0.39 0.16 143.2)' }}
+            >
               Toplam: {total.toFixed(2)} ₺
             </div>
             <div className="flex gap-4">
               <button
                 onClick={clearCart}
-                className="bg-red-500 text-white px-5 py-2 rounded hover:bg-red-600"
+                className="text-white px-5 py-2 rounded transition"
+                style={{
+                  border: '0px solid black',
+                  backgroundImage: 'linear-gradient(rgb(255 60 60), rgb(173 0 0))',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(255, 100, 100), rgb(200, 40, 40))';
+                  e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.2)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(255 60 60), rgb(173 0 0))';
+                  e.currentTarget.style.boxShadow = 'none';
+                }}
               >
                 Sepeti Temizle
               </button>
               <button
                 onClick={handleCompletePurchase}
-                className="bg-green-600 text-white px-5 py-2 rounded hover:bg-green-700"
+                className="text-white px-5 py-2 rounded transition"
+                style={{
+                  border: '0px solid black',
+                  backgroundImage: 'linear-gradient(rgb(0, 147, 28), rgb(0, 68, 24))',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(32, 189, 62), rgb(0, 94, 33))';
+                  e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.2)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(0, 147, 28), rgb(0, 68, 24))';
+                  e.currentTarget.style.boxShadow = 'none';
+                }}
               >
                 Satın Al
               </button>
@@ -141,7 +176,11 @@ export default function CartPage() {
           <div className="mt-6 text-center">
             <Link
               href="/tr"
-              className="text-blue-600 hover:underline text-sm"
+              className="hover:underline text-sm"
+              style={{
+                fontSize: '16px',
+                color: 'oklch(0.39 0.16 143.2)',
+              }}
             >
               Alışverişe devam et
             </Link>

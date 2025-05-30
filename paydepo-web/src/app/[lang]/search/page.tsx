@@ -36,7 +36,13 @@ export default function SearchPage() {
 
   return (
     <main className="p-6">
-      <h1 className="text-2xl font-bold mb-4">Arama Sonuçları</h1>
+      <h1
+        className="text-2xl font-bold mb-4"
+        style={{ color: 'oklch(0.39 0.16 143.2)' }}
+      >
+        Arama Sonuçları
+      </h1>
+
       <p className="text-sm text-gray-500 mb-4">
         “{query}” için {results.length} sonuç bulundu.
       </p>
@@ -45,7 +51,7 @@ export default function SearchPage() {
         {results.map((item) =>
           item.type === 'product' ? (
             <Link key={item.id} href={`/tr/products/${item.id}`}>
-              <div className="bg-white shadow-md rounded-lg p-3 hover:shadow-lg transition cursor-pointer flex flex-col items-center text-center min-h-[24rem]">
+              <div className="bg-white shadow-md rounded-lg p-3 transition cursor-pointer flex flex-col items-center text-center min-h-[24rem] hover:shadow-[0_6px_18px_rgba(0,0,0,0.3)]">
                 <div className="relative w-52 h-52 bg-gray-50 rounded">
                   <Image
                     src={
@@ -59,9 +65,15 @@ export default function SearchPage() {
                     sizes="208px"
                   />
                 </div>
-                <p className="mt-4 text-sm font-medium text-gray-800 min-h-12">{item.name}</p>
+                <p className="mt-4 text-sm font-normal text-black min-h-12">{item.name}</p>
                 {item.sellerPrice !== undefined && (
-                  <p className="text-sm font-semibold text-blue-700 mt-auto self-start">
+                  <p
+                    className="mt-auto self-start text-[19px]"
+                    style={{
+                      color: 'oklch(0.39 0.16 143.2)',
+                      fontWeight: 600,
+                    }}
+                  >
                     ₺{item.sellerPrice.toFixed(2)}
                   </p>
                 )}
@@ -71,10 +83,10 @@ export default function SearchPage() {
             <div
               key={item.id}
               onClick={() => router.push(`/tr/search?q=${encodeURIComponent(item.name)}`)}
-              className="rounded-lg p-4 hover:shadow transition cursor-pointer bg-gray-50"
+              className="rounded-lg p-4 transition cursor-pointer bg-gray-50 hover:shadow-[0_6px_18px_rgba(0,0,0,0.3)]"
             >
               <p className="text-xs text-gray-500">{item.breadcrumb}</p>
-              <p className="text-sm font-medium mt-1 text-gray-800">{item.name}</p>
+              <p className="text-sm font-normal mt-1 text-black">{item.name}</p>
             </div>
           )
         )}

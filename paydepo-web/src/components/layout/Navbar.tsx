@@ -10,7 +10,6 @@ import { useRouter } from 'next/navigation';
 import type { CurrentAccountCard } from '@/types/models';
 import UserInfoModal from '@/components/layout/UserInfoModal';
 
-
 export default function Navbar() {
   const { totalItems } = useCart();
   const [query, setQuery] = useState('');
@@ -65,8 +64,19 @@ export default function Navbar() {
   };
 
   return (
-    <header className="w-full bg-white border-b shadow-sm px-6 py-3 flex justify-between items-center sticky top-0 z-50">
-      <Link href="/tr" className="text-2xl font-bold text-blue-700 hover:text-blue-800 tracking-wide">
+    <header
+      className="w-full shadow-sm px-6 py-3 flex justify-between items-center sticky top-0 z-50"
+      style={{
+        backgroundImage: 'linear-gradient(357deg, rgb(108 108 108) 0%, #e9e4e4 65%)',
+      }}
+    >
+      <Link
+        href="/tr"
+        className="text-2xl font-bold tracking-wide hover:opacity-90"
+        style={{
+          color: 'oklch(0.39 0.16 143.2)',
+        }}
+      >
         Paydepo
       </Link>
 
@@ -77,7 +87,8 @@ export default function Navbar() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Ürün veya kategori ara..."
-            className="flex-grow px-4 py-2 border rounded text-[#111111] placeholder-[#111111]"
+            className="flex-grow px-4 py-2 rounded text-[#111111] placeholder-[#111111] bg-white outline-none"
+            style={{ border: 'none' }}
           />
           <button
             onClick={handleSearch}
@@ -90,27 +101,60 @@ export default function Navbar() {
       </div>
 
       {user && localStorage.getItem('userType') === 'bayii' && (
-  user.isSalesPurchasePermitted ? (
-    <Link
-      href="/tr/add-product"
-      className="flex items-center gap-2 text-green-700 border border-green-700 px-3 py-1 rounded hover:bg-green-100 transition"
-    >
-      📦 <span>Ürün Ekle</span>
-    </Link>
-  ) : (
-    <span className="text-sm text-red-600 font-medium">
-      ❌ Belge Onayınız Bulunmamaktadır
-    </span>
-  )
-)}
-
+        user.isSalesPurchasePermitted ? (
+          <Link
+            href="/tr/add-product"
+            className="flex items-center gap-2 px-3 py-1 rounded transition hover:shadow-lg"
+            style={{
+              border: '0px solid black',
+              backgroundImage: 'linear-gradient(rgb(0, 147, 28) 0%, rgb(0, 68, 24) 70%)',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(32, 189, 62) 0%, rgb(0, 94, 33) 70%)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(0, 147, 28) 0%, rgb(0, 68, 24) 70%)';
+            }}
+          >
+            📦
+            <span
+              style={{
+                fontSize: '18px',
+                color: 'white',
+              }}
+            >
+              Ürün Ekle
+            </span>
+          </Link>
+        ) : (
+          <span
+            className="text-red-600"
+            style={{
+              fontSize: '20px',
+              fontWeight: '500',
+            }}
+          >
+            ❌ Belge Onayınız Bulunmamaktadır
+          </span>
+        )
+      )}
 
       <div className="flex items-center gap-4">
         <Link
           href="/tr/cart"
-          className="relative text-gray-700 hover:text-blue-700 transition px-4 py-2 border rounded hover:bg-blue-50"
+          className="relative text-white transition px-4 py-2 rounded hover:shadow-lg"
+          style={{
+            border: '0px solid black',
+            backgroundImage: 'linear-gradient(rgb(0, 147, 28) 0%, rgb(0, 68, 24) 70%)',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(32, 189, 62) 0%, rgb(0, 94, 33) 70%)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(0, 147, 28) 0%, rgb(0, 68, 24) 70%)';
+          }}
         >
-          🛒
+          <span className="text-xl">🛒</span>
           {totalItems > 0 && (
             <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full px-1.5 py-0.5">
               {totalItems}
@@ -122,26 +166,28 @@ export default function Navbar() {
           <div className="relative">
             <button
               onClick={() => setDropdownOpen(!dropdownOpen)}
-              className="p-2 rounded-full hover:bg-gray-100 transition"
+              className="p-2 rounded-full hover:bg-white/30 transition"
             >
-              <span className="text-2xl hover:text-blue-700 transition">👤</span>
+              <span className="text-3xl text-white">👤</span>
             </button>
 
             {dropdownOpen && (
-              <div className="absolute right-0 mt-2 w-48 bg-white border rounded shadow-lg z-50">
+              <div className="absolute right-0 mt-2 w-48 bg-white rounded shadow-xl z-50 text-[16px]">
                 <button
                   onClick={() => {
                     setModalOpen(true);
                     setDropdownOpen(false);
                   }}
-                  className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 border-b"
+                  className="w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-200 transition"
                 >
                   Kullanıcı Bilgileri
                 </button>
-                <div className="px-4 py-2 text-sm text-gray-700 border-b">Siparişler</div>
+                <div className="px-4 py-2 text-gray-700 hover:bg-gray-200 transition cursor-pointer">
+                  Siparişler
+                </div>
                 <button
                   onClick={handleLogout}
-                  className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                  className="w-full text-left px-4 py-2 text-red-600 hover:bg-red-100 transition"
                 >
                   Çıkış
                 </button>
