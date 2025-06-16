@@ -65,7 +65,7 @@ export default function Navbar() {
 
   return (
     <header
-      className="w-full shadow-sm px-6 py-3 flex justify-between items-center sticky top-0 z-50"
+      className="w-full shadow-sm px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap gap-4 justify-between items-center sticky top-0 z-50"
       style={{
         backgroundImage: 'linear-gradient(357deg, rgb(108 108 108) 0%, #e9e4e4 65%)',
       }}
@@ -80,19 +80,18 @@ export default function Navbar() {
         Paydepo
       </Link>
 
-      <div className="relative">
-        <div className="flex items-center w-[48rem]">
+      <div className="relative flex-1 max-w-2xl">
+        <div className="flex items-center w-full">
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Ürün veya kategori ara..."
-            className="flex-grow px-4 py-2 rounded text-[#111111] placeholder-[#111111] bg-white outline-none"
-            style={{ border: 'none' }}
+            className="flex-grow px-4 py-2 rounded text-[#111111] placeholder-[#111111] bg-white outline-none border border-gray-300 shadow-sm focus:ring-2 focus:ring-green-500 transition"
           />
           <button
             onClick={handleSearch}
-            className="ml-[5px] w-10 h-10 flex items-center justify-center bg-gray-200 rounded-full hover:bg-gray-400 transition"
+            className="ml-2 w-10 h-10 flex items-center justify-center bg-gray-200 rounded-full hover:bg-gray-400 transition"
           >
             🔍
           </button>
@@ -104,9 +103,8 @@ export default function Navbar() {
         user.isSalesPurchasePermitted ? (
           <Link
             href="/tr/add-product"
-            className="flex items-center gap-2 px-3 py-1 rounded transition hover:shadow-lg"
+            className="flex items-center gap-2 px-3 py-1 rounded transition hover:shadow-lg text-white"
             style={{
-              border: '0px solid black',
               backgroundImage: 'linear-gradient(rgb(0, 147, 28) 0%, rgb(0, 68, 24) 70%)',
             }}
             onMouseEnter={(e) => {
@@ -116,24 +114,10 @@ export default function Navbar() {
               e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(0, 147, 28) 0%, rgb(0, 68, 24) 70%)';
             }}
           >
-            📦
-            <span
-              style={{
-                fontSize: '18px',
-                color: 'white',
-              }}
-            >
-              Ürün Ekle
-            </span>
+            📦 <span className="text-[18px] text-white">Ürün Ekle</span>
           </Link>
         ) : (
-          <span
-            className="text-red-600"
-            style={{
-              fontSize: '20px',
-              fontWeight: '500',
-            }}
-          >
+          <span className="text-red-600 text-[20px] font-medium">
             ❌ Belge Onayınız Bulunmamaktadır
           </span>
         )
@@ -144,7 +128,6 @@ export default function Navbar() {
           href="/tr/cart"
           className="relative text-white transition px-4 py-2 rounded hover:shadow-lg"
           style={{
-            border: '0px solid black',
             backgroundImage: 'linear-gradient(rgb(0, 147, 28) 0%, rgb(0, 68, 24) 70%)',
           }}
           onMouseEnter={(e) => {
@@ -182,9 +165,20 @@ export default function Navbar() {
                 >
                   Kullanıcı Bilgileri
                 </button>
-                <div className="px-4 py-2 text-gray-700 hover:bg-gray-200 transition cursor-pointer">
-                  Siparişler
-                </div>
+                <Link
+                  href="/tr/order-histories"
+                  className="block px-4 py-2 text-gray-700 hover:bg-gray-200 transition"
+                  onClick={() => setDropdownOpen(false)}
+                >
+                  Sipariş Geçmişi
+                </Link>
+                <Link
+                  href="/tr/accountaddresses"
+                  className="block px-4 py-2 text-gray-700 hover:bg-gray-200 transition"
+                  onClick={() => setDropdownOpen(false)}
+                >
+                  Adreslerim
+                </Link>
                 <button
                   onClick={handleLogout}
                   className="w-full text-left px-4 py-2 text-red-600 hover:bg-red-100 transition"

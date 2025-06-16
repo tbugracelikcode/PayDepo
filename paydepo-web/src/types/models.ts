@@ -72,6 +72,28 @@ export interface Currency {
     productCategoryId: string;
     description_?: string;
   }
+  export interface Address {
+  id: string;
+  userId: string | null;
+  currentAccountCardId: string | null;
+  name: string;
+  address_: string;
+  street: string;
+  district: string;
+  buildingNo: string;
+}
+
+export interface OrderHistory {
+  id: string;
+  code: string;
+  productId: string;
+  userId?: string | null;
+  currentAccountCardId?: string | null;
+  addressId: string;
+  orderDate: string; 
+  quantity: number;
+}
+
   
   export interface SubProductGroup {
     id: string;

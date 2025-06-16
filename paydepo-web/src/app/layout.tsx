@@ -26,15 +26,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="tr">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-gray-50`}
-      >
-          
-        <CartProvider>
-          <ClientLayoutWrapper> <GlobalLoader />{children}</ClientLayoutWrapper>
-        </CartProvider>
-      </body>
-    </html>
-  );
+  <html lang="tr">
+    <body
+      className={`${geistSans.variable} ${geistMono.variable} antialiased bg-gray-50 text-gray-900 min-h-screen`}
+    >
+      <CartProvider>
+        <ClientLayoutWrapper>
+          <GlobalLoader />
+          {children}
+        </ClientLayoutWrapper>
+      </CartProvider>
+    </body>
+  </html>
+);
+
 }

@@ -106,105 +106,106 @@ export default function UserInfoModal({ user, onClose }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-100 flex items-center justify-center z-50">
-      <div className="bg-white p-6 rounded shadow-lg w-[36rem] space-y-4 relative">
-        <h2
-          className="text-[22px] font-bold"
-          style={{ color: "oklch(0.39 0.16 143.2)" }}
-        >
-          Kullanıcı Bilgileri
-        </h2>
+  <div className="fixed inset-0 bg-black bg-opacity-100 flex items-center justify-center z-50 px-4">
+    <div className="bg-white p-6 rounded shadow-lg w-full max-w-xl space-y-4 relative">
+      <h2
+        className="text-[22px] font-bold"
+        style={{ color: "oklch(0.39 0.16 143.2)" }}
+      >
+        Kullanıcı Bilgileri
+      </h2>
 
-        <div className="grid grid-cols-2 gap-4">
-          <input
-            name="userName"
-            value={form.userName || ""}
-            onChange={handleChange}
-            disabled={!isEditing}
-            className={`p-2 rounded shadow ${
-              !isEditing ? "bg-gray-100 text-gray-500 opacity-75" : ""
-            }`}
-            placeholder="Kullanıcı Adı"
-          />
-          <input
-            name="userPassword"
-            value={form.userPassword || ""}
-            onChange={handleChange}
-            disabled={!isEditing}
-            type="password"
-            className={`p-2 rounded shadow ${
-              !isEditing ? "bg-gray-100 text-gray-500 opacity-75" : ""
-            }`}
-            placeholder="Şifre"
-          />
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <input
+          name="userName"
+          value={form.userName || ""}
+          onChange={handleChange}
+          disabled={!isEditing}
+          className={`p-2 rounded border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition ${
+            !isEditing ? "bg-gray-100 text-gray-500 opacity-75 cursor-not-allowed" : ""
+          }`}
+          placeholder="Kullanıcı Adı"
+        />
+        <input
+          name="userPassword"
+          value={form.userPassword || ""}
+          onChange={handleChange}
+          disabled={!isEditing}
+          type="password"
+          className={`p-2 rounded border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition ${
+            !isEditing ? "bg-gray-100 text-gray-500 opacity-75 cursor-not-allowed" : ""
+          }`}
+          placeholder="Şifre"
+        />
+      </div>
 
-        <div className="flex justify-end gap-4">
-          {!isEditing ? (
-            <button
-              onClick={() => setIsEditing(true)}
-              className="text-white px-4 py-2 rounded"
-              style={{
-                border: "0px solid black",
-                backgroundImage: "linear-gradient(rgb(0, 147, 28), rgb(0, 68, 24))",
-              }}
-              onMouseOver={(e) => {
-                e.currentTarget.style.backgroundImage =
-                  "linear-gradient(rgb(32,189,62), rgb(0,94,33))";
-                e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.2)";
-              }}
-              onMouseOut={(e) => {
-                e.currentTarget.style.backgroundImage =
-                  "linear-gradient(rgb(0, 147, 28), rgb(0, 68, 24))";
-                e.currentTarget.style.boxShadow = "none";
-              }}
-            >
-              Değiştir
-            </button>
-          ) : (
-            <button
-              onClick={handleSave}
-              className="text-white px-4 py-2 rounded"
-              style={{
-                border: "0px solid black",
-                backgroundImage: "linear-gradient(rgb(0, 147, 28), rgb(0, 68, 24))",
-              }}
-              onMouseOver={(e) => {
-                e.currentTarget.style.backgroundImage =
-                  "linear-gradient(rgb(32,189,62), rgb(0,94,33))";
-                e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.2)";
-              }}
-              onMouseOut={(e) => {
-                e.currentTarget.style.backgroundImage =
-                  "linear-gradient(rgb(0, 147, 28), rgb(0, 68, 24))";
-                e.currentTarget.style.boxShadow = "none";
-              }}
-            >
-              Kaydet
-            </button>
-          )}
+      <div className="flex justify-end gap-4 flex-wrap">
+        {!isEditing ? (
           <button
-            onClick={onClose}
-            className="text-white px-4 py-2 rounded"
+            onClick={() => setIsEditing(true)}
+            className="text-white px-4 py-2 rounded transition"
             style={{
               border: "0px solid black",
-              backgroundImage: "linear-gradient(rgb(160, 160, 160), rgb(80, 80, 80))",
+              backgroundImage: "linear-gradient(rgb(0, 147, 28), rgb(0, 68, 24))",
             }}
             onMouseOver={(e) => {
               e.currentTarget.style.backgroundImage =
-                "linear-gradient(rgb(190,190,190), rgb(100,100,100))";
+                "linear-gradient(rgb(32,189,62), rgb(0,94,33))";
               e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.2)";
             }}
             onMouseOut={(e) => {
               e.currentTarget.style.backgroundImage =
-                "linear-gradient(rgb(160, 160, 160), rgb(80, 80, 80))";
+                "linear-gradient(rgb(0, 147, 28), rgb(0, 68, 24))";
               e.currentTarget.style.boxShadow = "none";
             }}
           >
-            Kapat
+            Değiştir
           </button>
-        </div>
+        ) : (
+          <button
+            onClick={handleSave}
+            className="text-white px-4 py-2 rounded transition"
+            style={{
+              border: "0px solid black",
+              backgroundImage: "linear-gradient(rgb(0, 147, 28), rgb(0, 68, 24))",
+            }}
+            onMouseOver={(e) => {
+              e.currentTarget.style.backgroundImage =
+                "linear-gradient(rgb(32,189,62), rgb(0,94,33))";
+              e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.2)";
+            }}
+            onMouseOut={(e) => {
+              e.currentTarget.style.backgroundImage =
+                "linear-gradient(rgb(0, 147, 28), rgb(0, 68, 24))";
+              e.currentTarget.style.boxShadow = "none";
+            }}
+          >
+            Kaydet
+          </button>
+        )}
+        <button
+          onClick={onClose}
+          className="text-white px-4 py-2 rounded transition"
+          style={{
+            border: "0px solid black",
+            backgroundImage: "linear-gradient(rgb(160, 160, 160), rgb(80, 80, 80))",
+          }}
+          onMouseOver={(e) => {
+            e.currentTarget.style.backgroundImage =
+              "linear-gradient(rgb(190,190,190), rgb(100,100,100))";
+            e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.2)";
+          }}
+          onMouseOut={(e) => {
+            e.currentTarget.style.backgroundImage =
+              "linear-gradient(rgb(160, 160, 160), rgb(80, 80, 80))";
+            e.currentTarget.style.boxShadow = "none";
+          }}
+        >
+          Kapat
+        </button>
       </div>
     </div>
-  );
+  </div>
+);
+
 }

@@ -1,7 +1,12 @@
 {
   "Version": 1,
   "WorkspaceRootPath": "C:\\PAYDEPO\\",
-  "Documents": [],
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{C40F3246-D941-489D-859C-C48ECCA4D3C5}|PaydepoAPI\\PaydepoAPI.csproj|c:\\paydepo\\paydepoapi\\controllers\\financemanagementmodule\\orderhistoriescontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C40F3246-D941-489D-859C-C48ECCA4D3C5}|PaydepoAPI\\PaydepoAPI.csproj|solutionrelative:paydepoapi\\controllers\\financemanagementmodule\\orderhistoriescontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
@@ -9,8 +14,21 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": -1,
+          "SelectedChildIndex": 0,
           "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "OrderHistoriesController.cs",
+              "DocumentMoniker": "C:\\PAYDEPO\\PaydepoAPI\\Controllers\\FinanceManagementModule\\OrderHistoriesController.cs",
+              "RelativeDocumentMoniker": "PaydepoAPI\\Controllers\\FinanceManagementModule\\OrderHistoriesController.cs",
+              "ToolTip": "C:\\PAYDEPO\\PaydepoAPI\\Controllers\\FinanceManagementModule\\OrderHistoriesController.cs",
+              "RelativeToolTip": "PaydepoAPI\\Controllers\\FinanceManagementModule\\OrderHistoriesController.cs",
+              "ViewState": "AgIAAEYAAAAAAAAAAAAxwF0AAAAJAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-16T08:58:30.897Z",
+              "EditorCaption": ""
+            },
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{d78612c7-9962-4b83-95d9-268046dad23a}"

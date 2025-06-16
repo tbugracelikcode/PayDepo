@@ -6,8 +6,6 @@ using PaydepoAPI.Models.StockManagementModule;
 using PaydepoAPI.Models.WarehouseManagementModule;
 using PaydepoAPI.Utilities.Guids;
 using PaydepoAPI.ViewModels;
-using System.Text;
-using System.Text.Json;
 
 namespace PaydepoAPI.Controllers.StockManagementModule
 {
@@ -18,11 +16,13 @@ namespace PaydepoAPI.Controllers.StockManagementModule
         private readonly AppDbContext _context;
         private readonly HttpClient _httpClient;
         public IGuidGenerator GuidGenerator { get; set; } = new SequentialGuidGenerator();
+        private readonly IConfiguration _configuration;
 
-        public ProductsController(AppDbContext context)
+        public ProductsController(AppDbContext context, IConfiguration configuration)
         {
             _context = context;
             _httpClient = new HttpClient();
+            _configuration = configuration;
         }
 
         [HttpGet]
@@ -63,6 +63,20 @@ namespace PaydepoAPI.Controllers.StockManagementModule
 
             return NoContent();
         }
+
+        [HttpPatch("{id:guid}/update-image-path")]
+        public async Task<IActionResult> UpdateImagePath(Guid id, [FromBody] UpdateImagePathDto dto)
+        {
+            var product = await _context.Products.FindAsync(id);
+            if (product == null) return NotFound();
+
+            product.ImagePath_ = dto.ImagePath;
+            _context.Products.Update(product);
+            await _context.SaveChangesAsync();
+
+            return Ok(new { success = true });
+        }
+
 
         [HttpDelete("{id:guid}")]
         public async Task<IActionResult> Delete(Guid id)
@@ -118,33 +132,39 @@ namespace PaydepoAPI.Controllers.StockManagementModule
                 ? await _context.Products.FirstOrDefaultAsync(p => p.Id == dto.ExistingProductId)
                 : await _context.Products.FirstOrDefaultAsync(p => p.Name.ToLower() == dto.ProductName.ToLower());
 
+            var newProductId = GuidGenerator.CreateGuid();
+
             if (existingProduct == null)
             {
-                // Yeni ürün oluşturuluyor
-                var newProductId = Guid.NewGuid();
+                #region Top - Bottom Limit Calculation
 
-                // Geçici imagePath geldiyse taşıma işlemi yapılacak
-                string finalImagePath = null;
+                decimal topLimitPrice = 0;
+                decimal bottomLimitPrice = 0;
 
-                if (!string.IsNullOrEmpty(dto.ImagePath) && dto.ImagePath.StartsWith("temp/"))
+                if (dto.SellerPrice <= 100)
                 {
-                    var sourcePath = Path.Combine("wwwroot", "global", "images", dto.ImagePath); // örn: temp/abc.jpg
-                    var productFolder = Path.Combine("wwwroot", "global", "images", newProductId.ToString());
-                    var destPath = Path.Combine(productFolder, "image.jpg");
-
-                    try
-                    {
-                        if (!Directory.Exists(productFolder))
-                            Directory.CreateDirectory(productFolder);
-
-                        System.IO.File.Move(sourcePath, destPath);
-                        finalImagePath = $"{newProductId}/image.jpg";
-                    }
-                    catch (Exception ex)
-                    {
-                        return BadRequest($"Görsel taşıma hatası: {ex.Message}");
-                    }
+                    bottomLimitPrice = dto.SellerPrice - 10;
+                    topLimitPrice = dto.SellerPrice + 10;
                 }
+
+                else if (dto.SellerPrice >= 101 && dto.SellerPrice <= 1000)
+                {
+                    bottomLimitPrice = dto.SellerPrice - 100;
+                    topLimitPrice = dto.SellerPrice + 100;
+                }
+
+                else if (dto.SellerPrice >= 1001 && dto.SellerPrice <= 100000)
+                {
+                    bottomLimitPrice = dto.SellerPrice - 1000;
+                    topLimitPrice = dto.SellerPrice + 1000;
+                }
+                else
+                {
+                    bottomLimitPrice = dto.SellerPrice - 10000;
+                    topLimitPrice = dto.SellerPrice + 10000;
+                }
+
+                #endregion
 
                 var newProduct = new Products
                 {
@@ -156,9 +176,11 @@ namespace PaydepoAPI.Controllers.StockManagementModule
                     ProductGroupId = dto.ProductGroupId,
                     SubProductGroupId = dto.SubProductGroupId,
                     Description_ = dto.Description,
-                    ImagePath_ = string.IsNullOrEmpty(finalImagePath) ? null : $"/global/images/products/{newProductId}/{Path.GetFileName(finalImagePath)}",
+                    ImagePath_ = null,
                     SellerPrice = dto.SellerPrice,
-                    Code = dto.ProductCode
+                    Code = dto.ProductCode,
+                    TopLimitPrice = topLimitPrice,
+                    BottomLimitPrice = bottomLimitPrice
                 };
 
                 await _context.Products.AddAsync(newProduct);
@@ -174,6 +196,7 @@ namespace PaydepoAPI.Controllers.StockManagementModule
                 };
 
                 await _context.GrandTotalStockMovements.AddAsync(newStock);
+
             }
             else
             {
@@ -182,7 +205,6 @@ namespace PaydepoAPI.Controllers.StockManagementModule
                     existingProduct.ImagePath_ = dto.ImagePath;
                     _context.Products.Update(existingProduct);
                 }
-
 
                 var stock = await _context.GrandTotalStockMovements
                     .FirstOrDefaultAsync(s => s.ProductId == existingProduct.Id && s.WarehouseId == dto.LocalWarehouseId);
@@ -216,106 +238,9 @@ namespace PaydepoAPI.Controllers.StockManagementModule
             }
 
             await _context.SaveChangesAsync();
-            return Ok(new { success = true });
+            return Ok(new { productId = existingProduct?.Id ?? newProductId });
         }
 
-
-        [HttpGet("ai-image")]
-        public async Task<IActionResult> GetAIImagePrompt([FromQuery] string productName)
-        {
-            if (string.IsNullOrWhiteSpace(productName))
-                return BadRequest("Ürün adı gereklidir.");
-
-            var prompt = $"'{productName}' adlı teknoloji ürününe uygun bir görseli aramak için Google görsellerde kullanılabilecek kısa bir açıklama cümlesi öner.";
-
-            var requestBody = new
-            {
-                model = "gpt-3.5-turbo",
-                messages = new[]
-                {
-                    new { role = "system", content = "Sen bir görsel arama önerisi motorusun." },
-                    new { role = "user", content = prompt }
-                }
-            };
-
-            var content = new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json");
-            _httpClient.DefaultRequestHeaders.Clear();
-            _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {Environment.GetEnvironmentVariable("OPENAI_API_KEY")}");
-
-            var response = await _httpClient.PostAsync("https://api.openai.com/v1/chat/completions", content);
-            if (!response.IsSuccessStatusCode)
-                return StatusCode((int)response.StatusCode, "AI cevabı alınamadı.");
-
-            var json = await response.Content.ReadAsStringAsync();
-            using var doc = JsonDocument.Parse(json);
-            var msg = doc.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString();
-
-            return Ok(new { prompt = msg });
-        }
-
-        [HttpGet("ai-category")]
-        public async Task<IActionResult> GetAICategoryGroupSuggestion([FromQuery] string productName)
-        {
-            if (string.IsNullOrWhiteSpace(productName))
-                return BadRequest("Ürün adı gereklidir.");
-
-            var prompt = $$"""
-'{{productName}}' adlı ürün için kategori, grup ve alt grup isimlerini JSON formatında şu yapıyla öner: 
-{ 
-  "categoryName": "...", 
-  "groupName": "...", 
-  "subGroupName": "..." 
-}
-""";
-
-
-            var requestBody = new
-            {
-                model = "gpt-3.5-turbo",
-                messages = new[]
-                {
-                    new { role = "system", content = "Sen bir e-ticaret veri sınıflayıcısısın." },
-                    new { role = "user", content = prompt }
-                }
-            };
-
-            var content = new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json");
-            _httpClient.DefaultRequestHeaders.Clear();
-            _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {Environment.GetEnvironmentVariable("OPENAI_API_KEY")}");
-
-            var response = await _httpClient.PostAsync("https://api.openai.com/v1/chat/completions", content);
-            if (!response.IsSuccessStatusCode)
-                return StatusCode((int)response.StatusCode, "AI cevabı alınamadı.");
-
-            var json = await response.Content.ReadAsStringAsync();
-            using var doc = JsonDocument.Parse(json);
-            var msg = doc.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString();
-
-            try
-            {
-                var nameBased = JsonSerializer.Deserialize<JsonElement>(msg);
-                var categoryName = nameBased.GetProperty("categoryName").GetString();
-                var groupName = nameBased.GetProperty("groupName").GetString();
-                var subGroupName = nameBased.GetProperty("subGroupName").GetString();
-
-                var categoryId = await _context.ProductCategories.Where(x => x.Name == categoryName).Select(x => x.Id).FirstOrDefaultAsync();
-                var groupId = await _context.ProductGroups.Where(x => x.Name == groupName).Select(x => x.Id).FirstOrDefaultAsync();
-                var subGroupId = await _context.SubProductGroups.Where(x => x.Name == subGroupName).Select(x => x.Id).FirstOrDefaultAsync();
-
-                return Ok(new
-                {
-                    categoryId,
-                    groupId,
-                    subGroupId
-                });
-            }
-            catch
-            {
-                return BadRequest("AI yanıtı çözümlenemedi.");
-            }
-
-
-            return Ok(new { suggestion = msg });
-        }
+       
     }
 }

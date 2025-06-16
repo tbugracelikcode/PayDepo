@@ -151,106 +151,115 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="bg-white p-6 rounded shadow-md w-full max-w-[90rem] space-y-4">
-        <h1 className="text-2xl font-bold mb-2 text-center" style={{ color: 'oklch(0.39 0.16 143.2)' }}>
-          Yeni Bayii Kaydı
-        </h1>
-        {message && <p className="text-red-600 text-center">{message}</p>}
+  <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
+    <div className="bg-white p-6 sm:p-8 rounded shadow-md w-full max-w-6xl space-y-4">
+      <h1 className="text-2xl font-bold mb-2 text-center" style={{ color: 'oklch(0.39 0.16 143.2)' }}>
+        Yeni Bayii Kaydı
+      </h1>
+      {message && <p className="text-red-600 text-center">{message}</p>}
 
-        <div className="grid grid-cols-3 gap-4">
-          <input name="name" placeholder="Ünvan giriniz." value={form.name} onChange={handleChange} className="shadow px-3 py-2 rounded" />
-          <input name="shortName" placeholder="Kısa ad giriniz." value={form.shortName} onChange={handleChange} className="shadow px-3 py-2 rounded" />
-          <select name="category" value={form.category} onChange={handleChange} className="shadow px-3 py-2 rounded">
-            <option value="">Kategori Seçiniz</option>
-            <option value="Teknoloji">Teknoloji</option>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {/* Aşağıdaki tüm input/select/textarea elemanlarında yalnızca className güncellendi */}
+        <input className="px-3 py-2 rounded border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition" name="name" placeholder="Ünvan giriniz." value={form.name} onChange={handleChange} />
+        <input className="px-3 py-2 rounded border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition" name="shortName" placeholder="Kısa ad giriniz." value={form.shortName} onChange={handleChange} />
+        <select className="px-3 py-2 rounded border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition" name="category" value={form.category} onChange={handleChange}>
+          <option value="">Kategori Seçiniz</option>
+          <option value="Teknoloji">Teknoloji</option>
+        </select>
+
+        <input className="px-3 py-2 rounded border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition" name="responsible" placeholder="Yetkili adı giriniz." value={form.responsible} onChange={handleChange} />
+        <input className="px-3 py-2 rounded border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition" name="idNumber" placeholder="Kimlik no giriniz." value={form.idNumber} onChange={handleChange} />
+        <select className="px-3 py-2 rounded border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition" name="country" value={form.country} onChange={handleChange}>
+          <option value="">Ülke Seçiniz</option>
+          {countries.map(c => <option key={c} value={c}>{c}</option>)}
+        </select>
+
+        {form.country === 'Türkiye' ? (
+          <select className="px-3 py-2 rounded border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition" name="city" value={form.city} onChange={handleChange}>
+            <option value="">Şehir Seçiniz</option>
+            {turkishCities.map(c => <option key={c} value={c}>{c}</option>)}
           </select>
+        ) : (
+          <input className="px-3 py-2 rounded border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition" name="city" placeholder="Şehir giriniz." value={form.city} onChange={handleChange} />
+        )}
 
-          <input name="responsible" placeholder="Yetkili adı giriniz." value={form.responsible} onChange={handleChange} className="shadow px-3 py-2 rounded" />
-          <input name="idNumber" placeholder="Kimlik no giriniz." value={form.idNumber} onChange={handleChange} className="shadow px-3 py-2 rounded" />
-          <select name="country" value={form.country} onChange={handleChange} className="shadow px-3 py-2 rounded">
-            <option value="">Ülke Seçiniz</option>
-            {countries.map(c => <option key={c} value={c}>{c}</option>)}
-          </select>
+        <input className="px-3 py-2 rounded border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition" name="district" placeholder="Mahalle giriniz." value={form.district} onChange={handleChange} />
+        <input className="px-3 py-2 rounded border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition" name="postCode" placeholder="Posta kodu giriniz." value={form.postCode} onChange={handleChange} />
 
-          {form.country === 'Türkiye' ? (
-            <select name="city" value={form.city} onChange={handleChange} className="shadow px-3 py-2 rounded">
-              <option value="">Şehir Seçiniz</option>
-              {turkishCities.map(c => <option key={c} value={c}>{c}</option>)}
-            </select>
-          ) : (
-            <input name="city" placeholder="Şehir giriniz." value={form.city} onChange={handleChange} className="shadow px-3 py-2 rounded" />
+        <input className="px-3 py-2 rounded border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition" name="tel1" placeholder="Telefon numarası giriniz." value={form.tel1} onChange={handleChange} />
+        <input className="px-3 py-2 rounded border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition" name="gsm" placeholder="GSM giriniz." value={form.gsm} onChange={handleChange} />
+        <input className="px-3 py-2 rounded border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition" name="eMail" placeholder="E-Posta giriniz." value={form.eMail} onChange={handleChange} />
+
+        <input className="px-3 py-2 rounded border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition" name="web_" placeholder="Web sitesi giriniz." value={form.web_} onChange={handleChange} />
+        <input className="px-3 py-2 rounded border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition" name="taxAdministration" placeholder="Vergi dairesi giriniz." value={form.taxAdministration} onChange={handleChange} />
+        <input className="px-3 py-2 rounded border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition" name="taxNumber" placeholder="Vergi numarası giriniz." value={form.taxNumber} onChange={handleChange} />
+
+        <input className="px-3 py-2 rounded border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition" name="userName" placeholder="Kullanıcı adı giriniz." value={form.userName} onChange={handleChange} />
+        <input className="px-3 py-2 rounded border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition" type="password" name="userPassword" placeholder="Kullanıcı şifresi giriniz." value={form.userPassword} onChange={handleChange} />
+        <input className="px-3 py-2 rounded border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition" type="password" name="passwordRepeat" placeholder="Şifreyi tekrar giriniz." value={form.passwordRepeat} onChange={handleChange} disabled={!form.userPassword} />
+
+        <div className="relative col-span-1 sm:col-span-2 lg:col-span-3">
+          <input
+            type="text"
+            name="currencySearch"
+            value={form.currencySearch}
+            onChange={handleChange}
+            onFocus={() => setShowDropdown(true)}
+            placeholder="Para birimi seçiniz."
+            className="px-3 py-2 rounded border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition w-full"
+          />
+          {showDropdown && (
+            <ul className="absolute z-10 bg-white border rounded w-full mt-1 max-h-48 overflow-y-auto shadow text-sm">
+              {filteredCurrencies.map(c => (
+                <li
+                  key={c.id}
+                  onClick={() => {
+                    setForm({
+                      ...form,
+                      currencyId: c.id,
+                      currencySearch: `${c.name} / ${c.currencySymbol} / ${c.description_}`,
+                    });
+                    setShowDropdown(false);
+                  }}
+                  className="px-3 py-2 hover:bg-blue-50 cursor-pointer"
+                >
+                  {c.name} / {c.currencySymbol} / {c.description_}
+                </li>
+              ))}
+            </ul>
           )}
-          <input name="district" placeholder="Mahalle giriniz." value={form.district} onChange={handleChange} className="shadow px-3 py-2 rounded" />
-          <input name="postCode" placeholder="Posta kodu giriniz." value={form.postCode} onChange={handleChange} className="shadow px-3 py-2 rounded" />
-
-          <input name="tel1" placeholder="Telefon numarası giriniz." value={form.tel1} onChange={handleChange} className="shadow px-3 py-2 rounded" />
-          <input name="gsm" placeholder="GSM giriniz." value={form.gsm} onChange={handleChange} className="shadow px-3 py-2 rounded" />
-          <input name="eMail" placeholder="E-Posta giriniz." value={form.eMail} onChange={handleChange} className="shadow px-3 py-2 rounded" />
-
-          <input name="web_" placeholder="Web sitesi giriniz." value={form.web_} onChange={handleChange} className="shadow px-3 py-2 rounded" />
-          <input name="taxAdministration" placeholder="Vergi dairesi giriniz." value={form.taxAdministration} onChange={handleChange} className="shadow px-3 py-2 rounded" />
-          <input name="taxNumber" placeholder="Vergi numarası giriniz." value={form.taxNumber} onChange={handleChange} className="shadow px-3 py-2 rounded" />
-
-          <input name="userName" placeholder="Kullanıcı adı giriniz." value={form.userName} onChange={handleChange} className="shadow px-3 py-2 rounded" />
-          <input type="password" name="userPassword" placeholder="Kullanıcı şifresi giriniz." value={form.userPassword} onChange={handleChange} className="shadow px-3 py-2 rounded" />
-          <input type="password" name="passwordRepeat" placeholder="Şifreyi tekrar giriniz." value={form.passwordRepeat} onChange={handleChange} disabled={!form.userPassword} className="shadow px-3 py-2 rounded" />
-
-          <div className="relative col-span-3">
-            <input
-              type="text"
-              name="currencySearch"
-              value={form.currencySearch}
-              onChange={handleChange}
-              onFocus={() => setShowDropdown(true)}
-              placeholder="Para birimi seçiniz."
-              className="shadow px-3 py-2 rounded w-full"
-            />
-            {showDropdown && (
-              <ul className="absolute z-10 bg-white border rounded w-full mt-1 max-h-48 overflow-y-auto shadow">
-                {filteredCurrencies.map(c => (
-                  <li
-                    key={c.id}
-                    onClick={() => {
-                      setForm({
-                        ...form,
-                        currencyId: c.id,
-                        currencySearch: `${c.name} / ${c.currencySymbol} / ${c.description_}`,
-                      });
-                      setShowDropdown(false);
-                    }}
-                    className="px-3 py-2 hover:bg-blue-50 cursor-pointer text-sm"
-                  >
-                    {c.name} / {c.currencySymbol} / {c.description_}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          <textarea name="description_" placeholder="Açıklama yazınız." value={form.description_} onChange={handleChange} className="shadow px-3 py-2 rounded col-span-3" />
         </div>
 
-        <button
-          onClick={handleSubmit}
-          className="w-full text-white py-2 rounded mt-4"
-          style={{
-            border: '0px solid black',
-            backgroundImage: 'linear-gradient(rgb(0, 147, 28), rgb(0, 68, 24))',
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.2)',
-          }}
-          onMouseOver={e => {
-            e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(50, 200, 80), rgb(0, 100, 40))';
-            e.currentTarget.style.boxShadow = '0 6px 16px rgba(0,0,0,0.3)';
-          }}
-          onMouseOut={e => {
-            e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(0, 147, 28), rgb(0, 68, 24))';
-            e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.2)';
-          }}
-        >
-          Kayıt Ol
-        </button>
+        <textarea
+          name="description_"
+          placeholder="Açıklama yazınız."
+          value={form.description_}
+          onChange={handleChange}
+          className="px-3 py-2 rounded border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 transition col-span-1 sm:col-span-2 lg:col-span-3 min-h-[120px]"
+        />
       </div>
+
+      <button
+        onClick={handleSubmit}
+        className="w-full text-white py-2 rounded mt-4 transition"
+        style={{
+          border: '0px solid black',
+          backgroundImage: 'linear-gradient(rgb(0, 147, 28), rgb(0, 68, 24))',
+          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.2)',
+        }}
+        onMouseOver={e => {
+          e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(50, 200, 80), rgb(0, 100, 40))';
+          e.currentTarget.style.boxShadow = '0 6px 16px rgba(0,0,0,0.3)';
+        }}
+        onMouseOut={e => {
+          e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(0, 147, 28), rgb(0, 68, 24))';
+          e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.2)';
+        }}
+      >
+        Kayıt Ol
+      </button>
     </div>
-  );
+  </div>
+);
+
 }

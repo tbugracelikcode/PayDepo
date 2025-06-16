@@ -23,5 +23,7 @@ namespace PaydepoAPI.Data
         public DbSet<Warehouses> Warehouses { get; set; }
         public DbSet<CartItems> CartItems { get; set; }
         public DbSet<Users> Users { get; set; }
+        public DbSet<Addresses> Addresses { get; set; }
+        public DbSet<OrderHistories> OrderHistories { get; set; }
     }
 }

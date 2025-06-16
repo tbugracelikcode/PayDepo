@@ -1,144 +1,141 @@
 # Paydepo
 
-Paydepo is a full-featured e-commerce platform tailored for the Turkish technology market. It empowers distributors and small vendors to list and manage technology products such as RAM, processors, monitors, cables, and more. The system supports comprehensive inventory tracking, regional stock consumption logic, user-based cart management, and dynamic UI features.
+**Paydepo** is a feature-rich e-commerce platform tailored for the Turkish tech market. It enables distributors and individual sellers to list and sell electronic products (RAM, processors, monitors, cables, and more). With regional warehouse logic, user-based cart sync, AI-powered product classification, and a dynamic UI, it's built for modern commerce needs.
 
 ---
 
-## 📈 Project Highlights
+## 📈 Project Overview
 
-- ✅ Multi-layer monorepo with **Next.js** frontend and **.NET 8 Web API** backend
-- ✅ Complete stock and warehouse management system with regional priority handling
-- ✅ Fully functional cart system with real-time stock validation and out-of-stock UI handling
-- ✅ Dynamic category > group > sub-group > product sidebar with modal-based product previews
-- ✅ Smart search modal with autocomplete and hierarchical breadcrumb results
-- ✅ Product detail pages with per-region stock info and controlled add-to-cart logic
-- ✅ Cart persistence in both localStorage and backend DB (CartItems table)
-- ✅ Member registration for both companies (CurrentAccountCards) and individuals (Users)
-- ✅ Product add/edit UI with AI-based category suggestion and optional image upload
-- ✅ Image uploads placed in `/global/images/products/{productId}/...`, with old images replaced if present
-- ✅ Purchase flow includes permission check (`IsSalesPurchasePermitted`) and warehouse stock deduction
-- ✅ Mobile-responsive, animated, accessible UI with spinner & modals
-- ✅ GitHub integrated with structured commit history
+- ✅ Monorepo architecture using **Next.js** (frontend) + **.NET 8 Web API** (backend)
+- ✅ Regional warehouse logic with prioritized stock deduction
+- ✅ Real-time stock control in cart and checkout flow
+- ✅ Dynamic sidebar: Category > Group > SubGroup > Product
+- ✅ Smart search modal with autocomplete & breadcrumb suggestions
+- ✅ Product detail page with stock info based on user's region
+- ✅ Persistent cart: localStorage + backend sync (`CartItems` table)
+- ✅ Support for both corporate accounts (`CurrentAccountCards`) and individual users (`Users`)
+- ✅ AI-assisted product creation UI (suggested categories + optional image upload)
+- ✅ Image uploads stored in `/global/images/products/{productId}/...` (old image replaced automatically)
+- ✅ Checkout logic: permission check (`isSalesPurchasePermitted`) + region-prioritized stock reduction
+- ✅ Order history grouped by order code, with modal-based detail viewer
+- ✅ Responsive, animated, accessible UI with toasts, modals, spinners
+- ✅ Version-controlled with clean Git history
 
 ---
 
 ## 🧱 Technologies Used
 
-### Frontend (Next.js - `paydepo-web`)
+- **Frontend**:
+  - Next.js 14 (App Router)
+  - React 18 + TypeScript
+  - Tailwind CSS
+  - Context API (for cart state)
+  - Framer Motion
+  - Lucide Icons
+  - localStorage + backend DB synchronization
+  - Global modals, spinners, toast messages
 
-- Next.js 14 (App Router)
-- React 18
-- TypeScript
-- Tailwind CSS
-- Context API (CartContext)
-- Framer Motion (animations)
-- Lucide React (icons)
-- LocalStorage + backend DB sync
-- Global spinner, modal, and route transition UX
-
-### Backend (ASP.NET Core - `PaydepoAPI`)
-
-- .NET 8 Web API
-- Entity Framework Core (Code First)
-- MS SQL Server
-- Swagger / Swashbuckle
-- Clean Architecture (N-layered)
-- Guid-based IDs
-- Warehouse-aware stock movement logic
-- AI endpoints for category/image prediction
+- **Backend**:
+  - ASP.NET Core 8 Web API
+  - Entity Framework Core (Code-First)
+  - SQL Server
+  - N-layer Clean Architecture
+  - Swagger / Swashbuckle
+  - GUID-based ID system
+  - AI endpoints for category and image suggestions
 
 ---
 
-## 📦 Modules Overview
+## 📦 Key Modules
 
-### 📦 Inventory & Stock
+### 📦 Product & Inventory
 
 - `ProductCategories` → `ProductGroups` → `SubProductGroups` → `Products`
 - `Brands`, `Warehouses`, `WarehouseLimits`
 - `GrandTotalStockMovements`, `ByDateStockMovements`
-- Stok azaltımı: kullanıcı lokasyonuna göre sıralı depo önceliğiyle (local depo → diğerleri)
+- Stock is reduced from the **user’s regional warehouse first**, then from other public warehouses
 
 ### 👤 User Management
 
-- `CurrentAccountCards` (for commercial users) and `Users` (individuals)
-- Register forms with phone mask, dynamic city/country lists, currency selector
-- Auto code: `{city plate code}-{last 5 of taxNumber}`
-- Modal-based user info display & update (editable)
-- Member-based stock purchase permission (`IsSalesPurchasePermitted`)
+- `CurrentAccountCards` (distributors) and `Users` (individual customers)
+- Custom registration logic (e.g. masked phone inputs, city/country selector, currency)
+- Automatic company code generation: `{cityCode}-{last5DigitsOfTaxNo}`
+- Modal-based editable profile interface after login
 
-### 🛒 Cart System
+### 🛒 Cart & Checkout
 
-- CartContext with `addToCart`, `update`, `clear`, `purchase` methods
-- CartItems stored in DB and synced to UI
-- Out-of-stock modal when others purchase same product
-- Controlled quantity change buttons with live stock respect
-- Purchase API checks regional warehouse stock and updates it
+- CartContext includes: `addToCart`, `updateQuantity`, `clear`, `purchase`
+- Backend cart persistence in `CartItems` table
+- Quantity controls respect product stock
+- Checkout process includes:
+  - stock validation
+  - warehouse-prioritized deduction
+  - insert into `OrderHistories` (one per product, grouped by code)
+  - real-time error modal if another user buys first
+
+### 📋 Order History
+
+- Order records grouped by `code` (e.g. `12DDMMYYYYHHABC`)
+- User dropdown includes “My Orders” entry
+- Orders displayed as **cards**, showing:
+  - order code
+  - date
+  - thumbnails of products
+- Detail button opens **modal with all products** (image, name, price, quantity)
+- Clicking product image navigates to product detail page
 
 ### 🔍 Smart Search
 
-- Live autocomplete modal on Navbar
-- Queries match across products, categories, groups, sub-groups
-- Modal shows breadcrumbs and product links
-- `/search` page with result grid
+- Navbar includes autocomplete-enabled search input
+- Matches: products, categories, groups, sub-groups
+- Search modal shows breadcrumb-style results with product links
+- `/search` page displays full result grid
 
-### 🖼️ Product Management
+### ➕ Product Creation
 
-- Admins/distributors can add products with existing match or AI-suggested category
-- Supports image upload even if product already has an image
-- Image moved to `/global/images/products/{productId}/...` and old image replaced
-
----
-
-## 🧭 UI / UX Features
-
-- Double row Navbar: logo + search + cart + login
-- Sidebar with multi-level category drilldown and modal preview
-- Region-based stock display on product pages
-- Toast messages and modals for purchase and validation feedback
-- Global loading spinner during route changes
-- Smooth hover shadows and UI feedback
+- Available to permitted distributors (`isSalesPurchasePermitted`)
+- AI-powered category/group/subgroup suggestion
+- Image upload moves file to `/global/images/products/{productId}/...`
+- On re-upload, old image is automatically removed
+- Top & bottom price limits are generated based on seller price
 
 ---
 
-## ⏭️ Upcoming Features
+## 🎨 UI/UX Features
 
-- [ ] Order history
-- [ ] Admin dashboard
-- [ ] Internationalization (i18n)
-- [ ] Payment gateway integration (iyzico / Stripe)
-- [ ] Product reviews and ratings
-- [ ] Email notification system
+- Two-row navbar: logo, search bar, cart, login/profile
+- Sidebar with hover-expand category structure
+- Responsive order card layout with modal viewer
+- Product detail page shows regional stock levels
+- Purchase button disabled when stock is insufficient
+- Product thumbnails are interactive (navigate to details)
+- Spinners, animated modals, toasts, and smooth transitions
 
 ---
 
-## 🧪 Local Development
+## 🔜 Coming Soon
 
-### Prerequisites
+- [x] Order history UI with modal product details ✅
+- [ ] Admin dashboard with sales stats & product management
+- [ ] i18n support for multilingual experience
+- [ ] Payment gateway integration (Iyzico / Stripe)
+- [ ] Product reviews & rating system
+- [ ] Email notification system for orders and updates
+
+---
+
+## 🚀 Development Setup
+
+### Requirements
 
 - Node.js 18+
 - .NET 8 SDK
-- SQL Server / LocalDB
+- SQL Server or LocalDB
 
-### Setup & Run Backend
+### Backend Setup
 
 ```bash
 cd PaydepoAPI
-# Update appsettings.json with your connection string
+# Configure connection string in appsettings.json
 dotnet ef database update
 dotnet run
-```
-
-### Setup & Run Frontend
-
-```bash
-cd paydepo-web
-cp .env.example .env.local
-npm install
-npm run dev
-```
-
----
-
-## 📃 License
-
-MIT License — see `LICENSE` file for details.

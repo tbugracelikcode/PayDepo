@@ -10,7 +10,8 @@ import {
   Warehouse, 
   WarehouseLimit, 
   GrandTotalStockMovement, 
-  ByDateStockMovement 
+  ByDateStockMovement,
+  Address  
 } from '@/types/models';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL + '/api';
@@ -27,18 +28,15 @@ async function fetchFromApi<T>(endpoint: string): Promise<T> {
   return res.json();
 }
 
-// === STOK MODÜLÜ ===
 export const fetchProductCategories = () => fetchFromApi<ProductCategory[]>('ProductCategories');
 export const fetchProductGroups = () => fetchFromApi<ProductGroup[]>('ProductGroups');
 export const fetchSubProductGroups = () => fetchFromApi<SubProductGroup[]>('SubProductGroups');
 export const fetchProducts = () => fetchFromApi<Product[]>('Products');
 export const fetchBrands = () => fetchFromApi<Brand[]>('Brands');
 
-// === FİNANS MODÜLÜ ===
 export const fetchCurrencies = () => fetchFromApi<Currency[]>('Currencies');
 export const fetchCurrentAccountCards = () => fetchFromApi<CurrentAccountCard[]>('CurrentAccountCards');
 
-// === DEPO MODÜLÜ ===
 export const fetchWarehouses = () => fetchFromApi<Warehouse[]>('Warehouses');
 export const fetchWarehouseLimits = () => fetchFromApi<WarehouseLimit[]>('WarehouseLimits');
 export const fetchGrandTotalStockMovements = () => fetchFromApi<GrandTotalStockMovement[]>('GrandTotalStockMovements');
@@ -85,7 +83,6 @@ export async function fetchProductHierarchy() {
   return res.json();
 }
 
-// === Sepet İşlemleri ===
 export async function fetchCartItems(userId: string) {
   const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/CartItems/${userId}`);
   return await res.json();
@@ -160,6 +157,42 @@ export async function loginUser(username: string, password: string) {
 
   window.dispatchEvent(new Event('user-login'));
 }
+
+export const fetchAddresses = async (id: string, userType: 'user' | 'bayii'): Promise<Address[]> => {
+  const endpoint =
+    userType === 'user'
+      ? `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/Addresses/user/${id}`
+      : `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/Addresses/currentaccount/${id}`;
+
+  const res = await fetch(endpoint);
+  if (!res.ok) throw new Error('Adresler yüklenemedi');
+  return res.json();
+};
+
+export const addAddress = async (data: Address): Promise<void> => {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/Addresses`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error('Adres eklenemedi');
+};
+
+export const updateAddress = async (id: string, data: Address): Promise<void> => {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/Addresses/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error('Adres güncellenemedi');
+};
+
+export const deleteAddress = async (id: string): Promise<void> => {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/Addresses/${id}`, {
+    method: 'DELETE',
+  });
+  if (!res.ok) throw new Error('Adres silinemedi');
+};
 
 
 
