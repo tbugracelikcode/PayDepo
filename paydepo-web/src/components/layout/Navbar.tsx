@@ -7,8 +7,10 @@ import { useDebouncedValue } from '@/components/search/useDebouncedValue';
 import SearchModal from '@/components/search/SearchModal';
 import type { SearchResult } from '@/types/search';
 import { useRouter } from 'next/navigation';
-import type { CurrentAccountCard } from '@/types/models';
+import type { CurrentAccountCard, Notification } from '@/types/models';
 import UserInfoModal from '@/components/layout/UserInfoModal';
+import { useCallback } from 'react';
+
 
 export default function Navbar() {
   const { totalItems } = useCart();
@@ -18,6 +20,8 @@ export default function Navbar() {
   const [user, setUser] = useState<CurrentAccountCard | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [notifDropdown, setNotifDropdown] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -30,6 +34,30 @@ export default function Navbar() {
     window.addEventListener('user-login', updateUser);
     return () => window.removeEventListener('user-login', updateUser);
   }, []);
+
+ const fetchNotifications = useCallback(() => {
+  if (!user) return;
+  const userType = localStorage.getItem('userType');
+  const param = userType === 'bayii' ? 'currentAccountCardId' : 'userId';
+
+  fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/Notifications`)
+    .then((res) => res.json())
+    .then((data: Notification[]) => {
+      const filtered = data
+        .filter((n) => !n.isViewed && n[param as keyof Notification] === user.id)
+        .sort((a, b) => new Date(b.date_).getTime() - new Date(a.date_).getTime());
+      setNotifications(filtered);
+    })
+    .catch(() => setNotifications([]));
+}, [user]);
+
+
+ useEffect(() => {
+  fetchNotifications();
+  const interval = setInterval(fetchNotifications, 5000);
+  return () => clearInterval(interval);
+}, [fetchNotifications]);
+
 
   const handleSearch = () => {
     if (query.trim()) {
@@ -45,9 +73,9 @@ export default function Navbar() {
     }
 
     fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/Search`)
-      .then(res => res.json())
+      .then((res) => res.json())
       .then((data: SearchResult[]) => {
-        const filtered = data.filter(item =>
+        const filtered = data.filter((item) =>
           item.name.toLowerCase().includes(debouncedQuery.toLowerCase())
         );
         setResults(filtered);
@@ -57,10 +85,11 @@ export default function Navbar() {
 
   const handleLogout = () => {
     localStorage.removeItem('user');
-    setUser(null);
+    localStorage.removeItem('userType');
     setDropdownOpen(false);
+    setUser(null);
     window.dispatchEvent(new Event('user-login'));
-    router.push('/tr/login');
+    router.replace('/tr/login');
   };
 
   return (
@@ -73,9 +102,7 @@ export default function Navbar() {
       <Link
         href="/tr"
         className="text-2xl font-bold tracking-wide hover:opacity-90"
-        style={{
-          color: 'oklch(0.39 0.16 143.2)',
-        }}
+        style={{ color: 'oklch(0.39 0.16 143.2)' }}
       >
         Paydepo
       </Link>
@@ -99,43 +126,75 @@ export default function Navbar() {
         <SearchModal results={results} onClose={() => setQuery('')} />
       </div>
 
-      {user && localStorage.getItem('userType') === 'bayii' && (
-        user.isSalesPurchasePermitted ? (
-          <Link
-            href="/tr/add-product"
-            className="flex items-center gap-2 px-3 py-1 rounded transition hover:shadow-lg text-white"
-            style={{
-              backgroundImage: 'linear-gradient(rgb(0, 147, 28) 0%, rgb(0, 68, 24) 70%)',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(32, 189, 62) 0%, rgb(0, 94, 33) 70%)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(0, 147, 28) 0%, rgb(0, 68, 24) 70%)';
-            }}
-          >
-            📦 <span className="text-[18px] text-white">Ürün Ekle</span>
-          </Link>
-        ) : (
-          <span className="text-red-600 text-[20px] font-medium">
-            ❌ Belge Onayınız Bulunmamaktadır
-          </span>
-        )
+      {user && localStorage.getItem('userType') === 'bayii' && user.isSalesPurchasePermitted && (
+        <Link
+          href="/tr/add-product"
+          className="flex items-center gap-2 px-3 py-1 rounded transition hover:shadow-lg text-white"
+          style={{
+            backgroundImage: 'linear-gradient(rgb(0, 147, 28) 0%, rgb(0, 68, 24) 70%)',
+          }}
+          onMouseEnter={(e) =>
+            (e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(32, 189, 62) 0%, rgb(0, 94, 33) 70%)')
+          }
+          onMouseLeave={(e) =>
+            (e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(0, 147, 28) 0%, rgb(0, 68, 24) 70%)')
+          }
+        >
+          📦 <span className="text-[18px] text-white">Ürün Ekle</span>
+        </Link>
       )}
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-4 relative">
+        {/* 🔔 Bildirim */}
+        {user && (
+          <div className="relative">
+            <button
+              onClick={() => setNotifDropdown(!notifDropdown)}
+              className="text-2xl relative hover:scale-105 transition"
+              title="Bildirimler"
+            >
+              🔔
+              {notifications.length > 0 && (
+                <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full px-1.5 py-0.5">
+                  {notifications.length}
+                </span>
+              )}
+            </button>
+
+            {notifDropdown && (
+              <div className="absolute right-0 mt-2 w-[24rem] bg-white rounded-lg shadow-xl z-50 p-3 text-sm">
+                {notifications.length > 0 ? (
+                  notifications.slice(0, 4).map((n) => (
+                    <div
+                      key={n.id}
+                      className="p-2 mb-2 bg-gray-100 rounded hover:bg-gray-200 cursor-pointer truncate"
+                      onClick={() => router.push('/tr/notifications')}
+                      title={n.messageText || ''}
+                    >
+                      {n.messageText?.slice(0, 40)}...
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-gray-500 text-center py-2">Yeni bildiriminiz yok</div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* 🛒 Sepet */}
         <Link
           href="/tr/cart"
           className="relative text-white transition px-4 py-2 rounded hover:shadow-lg"
           style={{
             backgroundImage: 'linear-gradient(rgb(0, 147, 28) 0%, rgb(0, 68, 24) 70%)',
           }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(32, 189, 62) 0%, rgb(0, 94, 33) 70%)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(0, 147, 28) 0%, rgb(0, 68, 24) 70%)';
-          }}
+          onMouseEnter={(e) =>
+            (e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(32, 189, 62) 0%, rgb(0, 94, 33) 70%)')
+          }
+          onMouseLeave={(e) =>
+            (e.currentTarget.style.backgroundImage = 'linear-gradient(rgb(0, 147, 28) 0%, rgb(0, 68, 24) 70%)')
+          }
         >
           <span className="text-xl">🛒</span>
           {totalItems > 0 && (
@@ -145,6 +204,7 @@ export default function Navbar() {
           )}
         </Link>
 
+        {/* 👤 Kullanıcı */}
         {user ? (
           <div className="relative">
             <button
@@ -165,6 +225,7 @@ export default function Navbar() {
                 >
                   Kullanıcı Bilgileri
                 </button>
+
                 <Link
                   href="/tr/order-histories"
                   className="block px-4 py-2 text-gray-700 hover:bg-gray-200 transition"
@@ -172,6 +233,7 @@ export default function Navbar() {
                 >
                   Sipariş Geçmişi
                 </Link>
+
                 <Link
                   href="/tr/accountaddresses"
                   className="block px-4 py-2 text-gray-700 hover:bg-gray-200 transition"
@@ -179,6 +241,17 @@ export default function Navbar() {
                 >
                   Adreslerim
                 </Link>
+
+                {localStorage.getItem('userType') === 'bayii' && user.isSalesPurchasePermitted && (
+                  <Link
+                    href="/tr/sellers-products"
+                    className="block px-4 py-2 text-gray-700 hover:bg-gray-200 transition"
+                    onClick={() => setDropdownOpen(false)}
+                  >
+                    Ürünlerim
+                  </Link>
+                )}
+
                 <button
                   onClick={handleLogout}
                   className="w-full text-left px-4 py-2 text-red-600 hover:bg-red-100 transition"

@@ -84,7 +84,6 @@ export default function PaymentPage() {
         return;
       }
 
-      // 1. STOCK CONTROL + STOCK DECREASE
       const purchasePayload = {
         userId: user.id,
         localWarehouseId,
@@ -112,7 +111,6 @@ export default function PaymentPage() {
         return;
       }
 
-      // 2. ORDER HISTORY KAYDI
       const orderDate = new Date().toISOString();
       const orderHistories = cart.map((item) => ({
         code: orderCode,

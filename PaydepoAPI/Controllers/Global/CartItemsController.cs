@@ -2,11 +2,8 @@
 using Microsoft.EntityFrameworkCore;
 using PaydepoAPI.Data;
 using PaydepoAPI.Dto;
-using PaydepoAPI.Models.FinanceManagementModule;
 using PaydepoAPI.Models.Global;
-using PaydepoAPI.Models.WarehouseManagementModule;
 using PaydepoAPI.Utilities.Guids;
-using System.Text.Json;
 
 namespace PaydepoAPI.Controllers.Global
 {
@@ -140,8 +137,8 @@ namespace PaydepoAPI.Controllers.Global
                 }
 
                 var orderedStocks = productStocks
-                    .OrderByDescending(s => s.WarehouseId == localWarehouseId) // önce local depo
-                    .ThenBy(s => s.WarehouseId) // sonra diğer kamu depoları
+                    .OrderByDescending(s => s.WarehouseId == localWarehouseId)
+                    .ThenBy(s => s.WarehouseId) 
                     .ToList();
 
                 var remaining = item.Quantity;

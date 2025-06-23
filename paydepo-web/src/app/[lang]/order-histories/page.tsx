@@ -64,7 +64,6 @@ export default function OrderHistoriesPage() {
 
       {Object.entries(groupedOrders).map(([code, items]) => (
         <div key={code} className="flex justify-between items-center rounded px-6 py-4 mb-6 bg-white shadow-md">
-          {/* Sol - Kod ve Tarih */}
           <div className="flex flex-col">
             <p className="text-sm text-gray-600">Sipariş Kodu:</p>
             <p className="font-bold text-lg">{code}</p>
@@ -73,7 +72,6 @@ export default function OrderHistoriesPage() {
             </p>
           </div>
 
-          {/* Orta - Ürün Görselleri */}
           <div className="flex gap-4">
             {items.map((item) => {
               const product = getProduct(item.productId);
@@ -97,7 +95,6 @@ export default function OrderHistoriesPage() {
             })}
           </div>
 
-          {/* Sağ - Detay Butonu */}
           <button
             onClick={() => setSelectedCode(code)}
             className="text-green-600 font-bold text-[17px] flex items-center hover:underline"
@@ -107,7 +104,6 @@ export default function OrderHistoriesPage() {
         </div>
       ))}
 
-      {/* Modal */}
       {selectedCode && (
         <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-50">
           <div

@@ -102,6 +102,23 @@ export interface OrderHistory {
     groupAbbreviation?: string;
     productGroupId: string;
   }
+
+  export interface SellersProduct {
+    id: string;
+    productId: string;
+    currentAccountCardId: string;
+    sellingQuantity: number;
+  }
+
+  export interface Notification {
+    id: string;
+    currentAccountCardId?: string;
+    userId?: string;
+    messageText?: string;
+    date_: string; 
+    isViewed: boolean;
+    isViewedDate?: string; 
+  }
   
   export interface Product {
     id: string;

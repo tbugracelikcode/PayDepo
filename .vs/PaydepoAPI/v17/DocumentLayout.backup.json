@@ -3,8 +3,12 @@
   "WorkspaceRootPath": "C:\\PAYDEPO\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{C40F3246-D941-489D-859C-C48ECCA4D3C5}|PaydepoAPI\\PaydepoAPI.csproj|c:\\paydepo\\paydepoapi\\controllers\\financemanagementmodule\\orderhistoriescontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{C40F3246-D941-489D-859C-C48ECCA4D3C5}|PaydepoAPI\\PaydepoAPI.csproj|solutionrelative:paydepoapi\\controllers\\financemanagementmodule\\orderhistoriescontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{C40F3246-D941-489D-859C-C48ECCA4D3C5}|PaydepoAPI\\PaydepoAPI.csproj|c:\\paydepo\\paydepoapi\\controllers\\global\\notificationscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C40F3246-D941-489D-859C-C48ECCA4D3C5}|PaydepoAPI\\PaydepoAPI.csproj|solutionrelative:paydepoapi\\controllers\\global\\notificationscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C40F3246-D941-489D-859C-C48ECCA4D3C5}|PaydepoAPI\\PaydepoAPI.csproj|c:\\paydepo\\paydepoapi\\models\\global\\notifications.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C40F3246-D941-489D-859C-C48ECCA4D3C5}|PaydepoAPI\\PaydepoAPI.csproj|solutionrelative:paydepoapi\\models\\global\\notifications.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -14,21 +18,8 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 0,
+          "SelectedChildIndex": 4,
           "Children": [
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "OrderHistoriesController.cs",
-              "DocumentMoniker": "C:\\PAYDEPO\\PaydepoAPI\\Controllers\\FinanceManagementModule\\OrderHistoriesController.cs",
-              "RelativeDocumentMoniker": "PaydepoAPI\\Controllers\\FinanceManagementModule\\OrderHistoriesController.cs",
-              "ToolTip": "C:\\PAYDEPO\\PaydepoAPI\\Controllers\\FinanceManagementModule\\OrderHistoriesController.cs",
-              "RelativeToolTip": "PaydepoAPI\\Controllers\\FinanceManagementModule\\OrderHistoriesController.cs",
-              "ViewState": "AgIAAEYAAAAAAAAAAAAxwF0AAAAJAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-06-16T08:58:30.897Z",
-              "EditorCaption": ""
-            },
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{d78612c7-9962-4b83-95d9-268046dad23a}"
@@ -40,6 +31,32 @@
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{34e76e81-ee4a-11d0-ae2e-00a0c90fffc3}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Notifications.cs",
+              "DocumentMoniker": "C:\\PAYDEPO\\PaydepoAPI\\Models\\Global\\Notifications.cs",
+              "RelativeDocumentMoniker": "PaydepoAPI\\Models\\Global\\Notifications.cs",
+              "ToolTip": "C:\\PAYDEPO\\PaydepoAPI\\Models\\Global\\Notifications.cs",
+              "RelativeToolTip": "PaydepoAPI\\Models\\Global\\Notifications.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA0AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-23T06:09:09.063Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "NotificationsController.cs",
+              "DocumentMoniker": "C:\\PAYDEPO\\PaydepoAPI\\Controllers\\Global\\NotificationsController.cs",
+              "RelativeDocumentMoniker": "PaydepoAPI\\Controllers\\Global\\NotificationsController.cs",
+              "ToolTip": "C:\\PAYDEPO\\PaydepoAPI\\Controllers\\Global\\NotificationsController.cs",
+              "RelativeToolTip": "PaydepoAPI\\Controllers\\Global\\NotificationsController.cs",
+              "ViewState": "AgIAADAAAAAAAAAAAAAwwDkAAAAyAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-23T06:07:21.678Z",
+              "EditorCaption": ""
             }
           ]
         }

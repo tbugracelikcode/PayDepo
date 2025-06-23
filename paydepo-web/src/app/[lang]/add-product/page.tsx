@@ -188,6 +188,18 @@ export default function AddProductPage() {
 
     const { productId } = await productRes.json();
 
+     if (productId) {
+    await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/SellersProducts/add-or-update`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        productId: productId,
+        currentAccountCardId: user.id,
+        sellingQuantity: quantity
+      }),
+    });
+  }
+
     let finalImagePath = "";
     if (uploadedImage && productId) {
       const formData = new FormData();
