@@ -25,6 +25,7 @@ namespace PaydepoAPI.Controllers.ViewModelControllers
                     Id = pc.Id,
                     Code = pc.Code,
                     Name = pc.Name,
+                    ProfitPercentage = pc.ProfitPercentage,
                     ProductGroups = _context.ProductGroups
                         .Where(pg => pg.ProductCategoryId == pc.Id)
                         .Select(pg => new ProductGroupViewModel
@@ -47,7 +48,6 @@ namespace PaydepoAPI.Controllers.ViewModelControllers
                                             Code = p.Code,
                                             Name = p.Name,
                                             ImagePath_ = p.ImagePath_,
-                                            SellerPrice = p.SellerPrice,
                                             Stock = _context.GrandTotalStockMovements
                                            .Where(g => g.ProductId == p.Id)
                                            .Sum(g => g.Quantity)

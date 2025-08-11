@@ -19,10 +19,10 @@ export default function CartPage() {
 
   const router = useRouter();
 
-  const total = cart.reduce(
-    (sum, item) => sum + item.sellerPrice * item.quantity,
-    0
-  );
+  //const total = cart.reduce(
+    //(sum, item) => sum + item.sellerPrice * item.quantity,
+   // 0
+  //);
 
   const baseImageHost =
     process.env.NODE_ENV === 'development'
@@ -83,7 +83,7 @@ export default function CartPage() {
                         className="ml-0 sm:ml-4 text-base font-semibold"
                         style={{ color: 'oklch(0.39 0.16 143.2)' }}
                       >
-                        {item.sellerPrice.toFixed(2)} ₺
+                         ₺
                       </span>
                     </div>
                   </div>
@@ -104,7 +104,7 @@ export default function CartPage() {
               className="text-2xl font-bold"
               style={{ color: 'oklch(0.39 0.16 143.2)' }}
             >
-              Toplam: {total.toFixed(2)} ₺
+              Toplam: {/*{total.toFixed(2)} ₺ */}
             </div>
             <div className="flex flex-wrap gap-4 justify-center sm:justify-end">
               <button

@@ -7,7 +7,6 @@
         public string? Name { get; set; }
         public string? ImagePath_ { get; set; }
         public decimal BottomLimitPrice { get; set; }
-        public decimal SellerPrice { get; set; }
         public decimal TopLimitPrice { get; set; }
         public Guid ProductCategoryId { get; set; }
         public Guid ProductGroupId { get; set; }

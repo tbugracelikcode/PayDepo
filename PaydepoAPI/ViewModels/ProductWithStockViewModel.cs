@@ -8,7 +8,6 @@
         public string? ProductModel { get; set; }
         public string? Description_ { get; set; }
         public string? ImagePath_ { get; set; }
-        public decimal SellerPrice { get; set; }
         public decimal Stock { get; set; }
         public decimal RegionalStock { get; set; }
         public decimal MainStock { get; set; }

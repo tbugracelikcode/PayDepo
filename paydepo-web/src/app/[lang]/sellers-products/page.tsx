@@ -3,72 +3,107 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { SellersProduct, Product } from '@/types/models';
-
-
+import { Product, ProductLine } from '@/types/models';
 
 const baseImageHost =
   process.env.NODE_ENV === 'development'
     ? 'https://localhost:44336'
     : 'https://paydepo.com.tr';
 
+type DateRangeOption = '1m' | '3m' | '6m' | '1y' | 'all';
+
 export default function SellersProductsPage() {
-  const [products, setProducts] = useState<(Product & { sellingQuantity: number })[]>([]);
+  const [productLines, setProductLines] = useState<(Product & ProductLine)[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showZeroQuantity, setShowZeroQuantity] = useState(true);
+  const [dateRange, setDateRange] = useState<DateRangeOption>('1m');
   const router = useRouter();
 
   useEffect(() => {
-    const fetchSellersProducts = async () => {
+    const fetchProductLines = async () => {
       const storedUser = localStorage.getItem('user');
       if (!storedUser) return;
-
       const user = JSON.parse(storedUser);
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/SellersProducts`);
-      const data: SellersProduct[] = await res.json();
+      const { id } = user;
 
-      const userProducts = data.filter(item => item.currentAccountCardId === user.id);
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/Products/lines/by-user/${id}?dateRange=${dateRange}&includeZeroQuantity=${showZeroQuantity}`
+        );
 
-      const detailedProducts: (Product & { sellingQuantity: number })[] = await Promise.all(
-        userProducts.map(async item => {
-          const productRes = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/Products/${item.productId}`);
-          const product: Product = await productRes.json();
-          return {
-            ...product,
-            sellingQuantity: item.sellingQuantity,
-          };
-        })
-      );
+        if (!res.ok) throw new Error('Sunucudan veri alınamadı.');
 
-      setProducts(detailedProducts);
-      setLoading(false);
+        const productLines: ProductLine[] = await res.json();
+
+        const detailed: (Product & ProductLine)[] = await Promise.all(
+          productLines.map(async (line) => {
+            const productRes = await fetch(
+              `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/Products/${line.productId}`
+            );
+            if (!productRes.ok) throw new Error('Ürün detay alınamadı');
+            const product: Product = await productRes.json();
+            return { ...product, ...line };
+          })
+        );
+
+        setProductLines(detailed);
+      } catch (error) {
+        console.error('Ürünler alınırken hata:', error);
+      } finally {
+        setLoading(false);
+      }
     };
 
-    fetchSellersProducts();
-  }, []);
+    fetchProductLines();
+  }, [dateRange, showZeroQuantity]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       <h1 className="text-2xl font-bold mb-6 text-green-800">Ürünlerim</h1>
 
+      <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-6">
+        <select
+          value={dateRange}
+          onChange={e => setDateRange(e.target.value as DateRangeOption)}
+          className="border border-gray-300 rounded px-3 py-2"
+        >
+          <option value="1m">Son 1 Ay</option>
+          <option value="3m">Son 3 Ay</option>
+          <option value="6m">Son 6 Ay</option>
+          <option value="1y">Son 1 Yıl</option>
+          <option value="all">Hepsi</option>
+        </select>
+
+        <label className="inline-flex items-center text-sm gap-2">
+          <input
+            type="checkbox"
+            checked={showZeroQuantity}
+            onChange={() => setShowZeroQuantity(prev => !prev)}
+            className="w-4 h-4"
+          />
+          Miktarı 0 olanları göster
+        </label>
+      </div>
+
       {loading ? (
         <p>Yükleniyor...</p>
-      ) : products.length === 0 ? (
-        <p>Hiç ürününüz bulunmamaktadır.</p>
+      ) : productLines.length === 0 ? (
+        <p>Filtrenize uygun ürün bulunamadı.</p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {products.map(product => (
+          {productLines.map(product => (
             <div
               key={product.id}
               className="bg-white shadow-md rounded-lg overflow-hidden flex flex-col"
             >
               <div
                 className="w-full h-48 relative bg-gray-100 cursor-pointer"
-                onClick={() => router.push(`/tr/products/${product.id}`)}
+                onClick={() => router.push(`/tr/products/${product.productId}`)}
               >
                 {product.imagePath_ ? (
                   <Image
                     src={`${baseImageHost}${product.imagePath_.trim()}`}
-                    alt={product.name ? product.name : "Ürün"}
+                    alt={product.name ?? 'Ürün'}
                     fill
                     className="object-contain"
                   />
@@ -90,7 +125,7 @@ export default function SellersProductsPage() {
                   className="text-[15px] font-semibold"
                   style={{ color: 'oklch(0.39 0.16 143.2)' }}
                 >
-                  Stok: {product.sellingQuantity}
+                  Stok: {product.quantity}
                 </p>
               </div>
             </div>

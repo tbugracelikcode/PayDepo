@@ -5,7 +5,6 @@
         public Guid Id { get; set; }
         public required string Code { get; set; }
         public string? Name { get; set; }
-        public decimal SellerPrice { get; set; }
         public decimal Stock { get; set; }
         public string? ImagePath_ { get; set; }
     }
@@ -31,6 +30,7 @@
         public Guid Id { get; set; }
         public required string Code { get; set; }
         public string? Name { get; set; }
+        public decimal ProfitPercentage { get; set; }
         public List<ProductGroupViewModel> ProductGroups { get; set; } = new();
     }
 }

@@ -2,14 +2,13 @@
 
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useDebouncedValue } from '@/components/search/useDebouncedValue';
 import SearchModal from '@/components/search/SearchModal';
 import type { SearchResult } from '@/types/search';
 import { useRouter } from 'next/navigation';
 import type { CurrentAccountCard, Notification } from '@/types/models';
 import UserInfoModal from '@/components/layout/UserInfoModal';
-import { useCallback } from 'react';
 
 
 export default function Navbar() {
@@ -145,7 +144,6 @@ export default function Navbar() {
       )}
 
       <div className="flex items-center gap-4 relative">
-        {/* 🔔 Bildirim */}
         {user && (
           <div className="relative">
             <button
@@ -182,7 +180,6 @@ export default function Navbar() {
           </div>
         )}
 
-        {/* 🛒 Sepet */}
         <Link
           href="/tr/cart"
           className="relative text-white transition px-4 py-2 rounded hover:shadow-lg"
@@ -204,7 +201,6 @@ export default function Navbar() {
           )}
         </Link>
 
-        {/* 👤 Kullanıcı */}
         {user ? (
           <div className="relative">
             <button

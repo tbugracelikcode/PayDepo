@@ -68,7 +68,7 @@ export default function SearchPage() {
               <p className="mt-4 text-sm font-normal text-black min-h-12">
                 {item.name}
               </p>
-              {item.sellerPrice !== undefined && (
+              {/*{item.sellerPrice !== undefined && (
                 <p
                   className="mt-auto self-start text-[19px]"
                   style={{
@@ -78,7 +78,7 @@ export default function SearchPage() {
                 >
                   ₺{item.sellerPrice.toFixed(2)}
                 </p>
-              )}
+              )}  */}
             </div>
           </Link>
         ) : (

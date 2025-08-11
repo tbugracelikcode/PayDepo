@@ -11,6 +11,7 @@ namespace PaydepoAPI.Data
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
         public DbSet<Products> Products { get; set; }
+        public DbSet<ProductLines> ProductLines { get; set; }
         public DbSet<Brands> Brands { get; set; }
         public DbSet<ByDateStockMovements> ByDateStockMovements { get; set; }
         public DbSet<Currencies> Currencies { get; set; }

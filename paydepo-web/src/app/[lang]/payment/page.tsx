@@ -42,9 +42,8 @@ export default function PaymentPage() {
       setUser(parsed);
       setUserType(storedType);
       fetchAddresses(parsed.id, storedType);
-      setOrderCode(generateOrderCode(cart.length));
     }
-  }, [cart.length]);
+  }, []);
 
   const fetchAddresses = async (userId: string, type: 'user' | 'bayii') => {
     try {
@@ -84,6 +83,9 @@ export default function PaymentPage() {
         return;
       }
 
+      const generatedCode = generateOrderCode(cart.length);
+      setOrderCode(generatedCode);
+
       const purchasePayload = {
         userId: user.id,
         localWarehouseId,
@@ -111,9 +113,38 @@ export default function PaymentPage() {
         return;
       }
 
+      for (const item of cart) {
+        let remainingQty = item.quantity;
+
+        const linesRes = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/Products/${item.id}/lines`);
+        if (!linesRes.ok) continue;
+
+        const lines = await linesRes.json();
+
+        for (const line of lines) {
+          if (remainingQty <= 0) break;
+
+          const usedQty = Math.min(remainingQty, line.quantity);
+          const updatedQty = line.quantity - usedQty;
+
+          const updateRes = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/ProductLines/${line.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              quantity: updatedQty,
+              isDeleted: updatedQty === 0 ? true : line.isDeleted,
+            }),
+          });
+
+          if (updateRes.ok) {
+            remainingQty -= usedQty;
+          }
+        }
+      }
+
       const orderDate = new Date().toISOString();
       const orderHistories = cart.map((item) => ({
-        code: orderCode,
+        code: generatedCode,
         productId: item.id,
         userId: userType === 'user' ? user.id : null,
         currentAccountCardId: userType === 'bayii' ? user.id : null,
@@ -133,9 +164,27 @@ export default function PaymentPage() {
         return;
       }
 
+      const today = new Date();
+      const formattedDate = today.toLocaleDateString('tr-TR');
+      const notification = {
+        userId: userType === 'user' ? user.id : null,
+        currentAccountCardId: userType === 'bayii' ? user.id : null,
+        messageText: `${formattedDate} tarihli siparişiniz alınmıştır! Sipariş kodunuz ${generatedCode}`,
+        date_: today.toISOString(),
+        isViewed: false,
+        isViewedDate: null,
+      };
+
+      await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/Notifications`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(notification),
+      });
+
       clearCart();
       setSuccess(true);
-    } catch {
+    } catch (err) {
+      console.error(err);
       setErrorMessage('Sunucuya bağlanılamadı.');
     }
   };

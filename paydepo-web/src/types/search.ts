@@ -5,6 +5,5 @@ export type SearchResult = {
     breadcrumb: string;
     code?: string;
     imagePath_?: string;
-    sellerPrice: number;
   };
   

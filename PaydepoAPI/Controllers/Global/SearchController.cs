@@ -24,7 +24,8 @@ public class SearchController : ControllerBase
                 type = "category",
                 id = c.Id,
                 name = c.Name,
-                breadcrumb = c.Name
+                breadcrumb = c.Name,
+                profitPercentage = c.ProfitPercentage,
             }).ToListAsync();
 
         var groups = await (from g in _context.ProductGroups
@@ -60,7 +61,6 @@ public class SearchController : ControllerBase
                                   code = p.Code,
                                   breadcrumb = c.Name + " > " + g.Name + " > " + sg.Name,
                                   imagePath_ = p.ImagePath_,
-                                  sellerPrice = p.SellerPrice,
 
                               }).ToListAsync();
 
